@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5160"/></marker></defs>
+<style>
+ text{font-family:Inter,sans-serif;fill:#1a1d24}
+ .t{font-size:21px;font-weight:600}.s{font-size:15px;fill:#4b5160}.lab{font-size:14px;fill:#2f6fe0;font-weight:600}
+ .fpga{fill:#fafbfc;stroke:#9aa0ad;stroke-width:2;stroke-dasharray:10 6}
+ .core{fill:#fff3dc;stroke:#d98a00;stroke-width:2.5}.ctl{fill:#e8f0ff;stroke:#2f6fe0;stroke-width:2.5}
+ .mem{fill:#f3f4f6;stroke:#7b8190;stroke-width:2.5}.io{fill:#e4f6ec;stroke:#1f9d5a;stroke-width:2.5}
+ .w{stroke:#4b5160;stroke-width:2.2;fill:none;marker-end:url(#a)}
+</style>
+<rect width="1200" height="520" fill="#fff"/>
+<!-- outside -->
+<rect class="io" x="20" y="70" width="190" height="100" rx="12"/><text class="t" x="115" y="110" text-anchor="middle">Laptop</text><text class="s" x="115" y="136" text-anchor="middle">draw_ui.py</text>
+<rect class="io" x="20" y="300" width="190" height="130" rx="12"/><text class="t" x="115" y="338" text-anchor="middle">Board inputs</text><text class="s" x="115" y="364" text-anchor="middle">SW3–SW0</text><text class="s" x="115" y="386" text-anchor="middle">BTNC</text><text class="s" x="115" y="408" text-anchor="middle">CPU_RESETN</text>
+<rect class="io" x="990" y="70" width="190" height="90" rx="12"/><text class="t" x="1085" y="108" text-anchor="middle">VGA monitor</text><text class="s" x="1085" y="134" text-anchor="middle">640 × 480, 60 Hz</text>
+<rect class="io" x="990" y="215" width="190" height="90" rx="12"/><text class="t" x="1085" y="253" text-anchor="middle">7-segment</text><text class="s" x="1085" y="279" text-anchor="middle">image · t · P</text>
+<rect class="io" x="990" y="360" width="190" height="90" rx="12"/><text class="t" x="1085" y="398" text-anchor="middle">LED0, LED1</text><text class="s" x="1085" y="424" text-anchor="middle">done, correct</text>
+<!-- FPGA -->
+<rect class="fpga" x="260" y="20" width="680" height="480" rx="16"/>
+<text class="t" x="280" y="52">nexys_top  (Artix-7 XC7A100T, 100 MHz)</text>
+<rect class="ctl" x="290" y="75" width="180" height="90" rx="10"/><text class="t" x="380" y="113" text-anchor="middle">uart_link</text><text class="s" x="380" y="139" text-anchor="middle">uart_rx, uart_tx</text>
+<rect class="ctl" x="290" y="320" width="180" height="70" rx="10"/><text class="t" x="380" y="351" text-anchor="middle">debounce</text><text class="s" x="380" y="374" text-anchor="middle">BTNC → 1 pulse</text>
+<rect class="mem" x="290" y="415" width="180" height="70" rx="10"/><text class="t" x="380" y="446" text-anchor="middle">rom_label</text><text class="s" x="380" y="469" text-anchor="middle">16 true digits</text>
+<rect class="core" x="530" y="75" width="190" height="230" rx="12"/><text class="t" x="625" y="160" text-anchor="middle">top</text><text class="s" x="625" y="188" text-anchor="middle">accelerator core</text><text class="s" x="625" y="212" text-anchor="middle">784 → 32 → 10</text><text class="s" x="625" y="244" text-anchor="middle">(Figure 2)</text>
+<rect class="mem" x="530" y="350" width="190" height="70" rx="10"/><text class="t" x="625" y="381" text-anchor="middle">hidden copy</text><text class="s" x="625" y="404" text-anchor="middle">32 × 8-bit</text>
+<rect class="ctl" x="770" y="85" width="140" height="70" rx="10"/><text class="t" x="840" y="127" text-anchor="middle">vga_ctrl</text>
+<rect class="ctl" x="770" y="225" width="140" height="70" rx="10"/><text class="t" x="840" y="267" text-anchor="middle">seven_seg</text>
+<rect class="ctl" x="770" y="370" width="140" height="70" rx="10"/><text class="t" x="840" y="412" text-anchor="middle">result latch</text>
+<!-- arrows -->
+<path class="w" d="M210,100 L288,100"/><path class="w" d="M288,140 L212,140"/><text class="lab" x="214" y="90">pixels</text><text class="lab" x="214" y="160">reply</text>
+<path class="w" d="M470,115 L528,115"/><text class="lab" x="474" y="106">image</text>
+<path class="w" d="M210,355 L288,355"/><text class="lab" x="226" y="346">BTNC</text>
+<path class="w" d="M470,355 L500,355 L500,270 L528,270"/><text class="lab" x="474" y="262">start</text>
+<path class="w" d="M210,320 L240,320 L240,215 L528,215"/><text class="lab" x="300" y="206">SW = image number</text>
+<path class="w" d="M210,410 L240,410 L240,450 L288,450"/>
+<path class="w" d="M625,305 L625,348"/><text class="lab" x="633" y="333">32 values</text>
+<path class="w" d="M530,385 L510,385 L510,160 L472,160"/>
+<path class="w" d="M720,385 L745,385 L745,140 L768,140"/>
+<path class="w" d="M720,110 L768,110"/>
+<path class="w" d="M720,290 L750,290 L750,405 L768,405"/><text class="lab" x="756" y="350">digit</text>
+<path class="w" d="M470,470 L840,470 L840,442"/><text class="lab" x="560" y="462">true label</text>
+<path class="w" d="M840,368 L840,297"/>
+<path class="w" d="M910,120 L988,115"/><path class="w" d="M910,260 L988,260"/><path class="w" d="M910,405 L988,405"/>
+</svg>

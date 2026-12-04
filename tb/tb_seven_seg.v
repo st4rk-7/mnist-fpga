@@ -22,6 +22,7 @@ module tb_seven_seg;
         .clk        (clk),
         .rst_n      (rst_n),
         .img_sel    (img_sel),
+        .draw_mode  (1'b0),
         .true_label (true_label),
         .pred_digit (pred_digit),
         .pred_valid (pred_valid),

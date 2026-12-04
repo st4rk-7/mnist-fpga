@@ -21,6 +21,9 @@ module tb_vga_ctrl;
     integer vs_low_ticks = 0;
     integer nonzero_box_pixels = 0;
     integer green_border_pixels = 0;
+    integer amber_bar_pixels = 0;
+    integer k;
+    reg [255:0] hidden_flat;
 
     rom_image u_im (
         .clk    (clk),
@@ -34,8 +37,11 @@ module tb_vga_ctrl;
         .clk          (clk),
         .rst_n        (rst_n),
         .img_sel      (img_sel),
+        .draw_mode    (1'b0),
         .pred_valid   (pred_valid),
         .pred_correct (pred_correct),
+        .pred_digit   (4'd8),
+        .hidden_flat  (hidden_flat),
         .vga_addr     (vga_addr),
         .vga_pixel    (vga_pixel),
         .vga_r        (vga_r),
@@ -54,6 +60,8 @@ module tb_vga_ctrl;
         img_sel      = 4'd0;
         pred_valid   = 1'b1;
         pred_correct = 1'b1;
+        // hidden[k] = k: bars are 4x taller -> heights 0,4,...,124 (sum 1984) x 12 px = 23808 pixels
+        for (k = 0; k < 32; k = k + 1) hidden_flat[k * 8 +: 8] = k;
 
         #20 rst_n = 1'b1;
 
@@ -65,6 +73,8 @@ module tb_vga_ctrl;
                 if (!vga_vs) vs_low_ticks = vs_low_ticks + 1;
                 if (vga_r == 4'd0 && vga_g == 4'd15 && vga_b == 4'd0)
                     green_border_pixels = green_border_pixels + 1;
+                if (vga_r == 4'd15 && vga_g == 4'd10 && vga_b == 4'd2)
+                    amber_bar_pixels = amber_bar_pixels + 1;
                 if (vga_r == vga_g && vga_g == vga_b && vga_r > 4'd1)
                     nonzero_box_pixels = nonzero_box_pixels + 1;
             end
@@ -89,9 +99,15 @@ module tb_vga_ctrl;
             errors = errors + 1;
         end
 
+        // Bars: 12 px wide x heights summing to 1984 = 23808 amber pixels
+        if (amber_bar_pixels !== 23808) begin
+            $display("FAIL: expected 23808 amber hidden-bar pixels, got %0d", amber_bar_pixels);
+            errors = errors + 1;
+        end
+
         if (errors == 0)
-            $display("PASS: tb_vga_ctrl 1 full frame verified (HS=%0d, VS=%0d, border=%0d, digit_px=%0d)",
-                     hs_low_ticks, vs_low_ticks, green_border_pixels, nonzero_box_pixels);
+            $display("PASS: tb_vga_ctrl 1 full frame verified (HS=%0d, VS=%0d, green=%0d, digit_px=%0d, bar_px=%0d)",
+                     hs_low_ticks, vs_low_ticks, green_border_pixels, nonzero_box_pixels, amber_bar_pixels);
         else
             $display("FAIL: tb_vga_ctrl failed with %0d error(s)", errors);
 

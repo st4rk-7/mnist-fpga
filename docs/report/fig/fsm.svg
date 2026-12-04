@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5160"/></marker></defs>
+<style>
+ text{font-family:Inter,sans-serif;fill:#1a1d24}
+ .n{font-size:20px;font-weight:700}.s{font-size:14px;fill:#4b5160}.e{font-size:15px;fill:#2f6fe0;font-weight:600}
+ .st{fill:#e8f0ff;stroke:#2f6fe0;stroke-width:2.5}.l2{fill:#fff3dc;stroke:#d98a00;stroke-width:2.5}.id{fill:#f3f4f6;stroke:#7b8190;stroke-width:2.5}
+ .w{stroke:#4b5160;stroke-width:2.2;fill:none;marker-end:url(#a)}
+</style>
+<rect width="1200" height="620" fill="#fff"/>
+<!-- states: ellipses -->
+<ellipse class="id" cx="110" cy="110" rx="85" ry="42"/><text class="n" x="110" y="108" text-anchor="middle">IDLE</text><text class="s" x="110" y="130" text-anchor="middle">busy = 0</text>
+<ellipse class="st" cx="380" cy="110" rx="95" ry="42"/><text class="n" x="380" y="108" text-anchor="middle">L1_BIAS</text><text class="s" x="380" y="130" text-anchor="middle">load_bias = 1</text>
+<ellipse class="st" cx="680" cy="110" rx="95" ry="42"/><text class="n" x="680" y="108" text-anchor="middle">L1_MAC</text><text class="s" x="680" y="130" text-anchor="middle">acc_en, 784 clocks</text>
+<ellipse class="st" cx="990" cy="110" rx="105" ry="42"/><text class="n" x="990" y="108" text-anchor="middle">L1_STORE</text><text class="s" x="990" y="130" text-anchor="middle">h_we = 1</text>
+<ellipse class="l2" cx="990" cy="340" rx="95" ry="42"/><text class="n" x="990" y="338" text-anchor="middle">L2_BIAS</text><text class="s" x="990" y="360" text-anchor="middle">load_bias = 1</text>
+<ellipse class="l2" cx="680" cy="340" rx="95" ry="42"/><text class="n" x="680" y="338" text-anchor="middle">L2_MAC</text><text class="s" x="680" y="360" text-anchor="middle">acc_en, 32 clocks</text>
+<ellipse class="l2" cx="380" cy="340" rx="95" ry="42"/><text class="n" x="380" y="338" text-anchor="middle">ARGMAX</text><text class="s" x="380" y="360" text-anchor="middle">score_valid = 1</text>
+<ellipse class="id" cx="110" cy="340" rx="85" ry="42"/><text class="n" x="110" y="338" text-anchor="middle">DONE</text><text class="s" x="110" y="360" text-anchor="middle">done pulse</text>
+<!-- transitions -->
+<path class="w" d="M195,110 L283,110"/><text class="e" x="239" y="98" text-anchor="middle">start</text>
+<path class="w" d="M475,110 L583,110"/>
+<path class="w" d="M775,110 L883,110"/><text class="e" x="829" y="98" text-anchor="middle">784 done</text>
+<path class="w" d="M640,70 C600,10 760,10 720,70"/><text class="s" x="680" y="22" text-anchor="middle">next pixel</text>
+<path class="w" d="M960,150 C900,230 500,230 400,152"/><text class="e" x="690" y="240" text-anchor="middle">neuron &lt; 31: next neuron (32 times)</text>
+<path class="w" d="M990,152 L990,296"/><text class="e" x="1000" y="235">neuron = 31</text>
+<path class="w" d="M895,340 L777,340"/>
+<path class="w" d="M640,380 C600,440 760,440 720,380"/><text class="s" x="680" y="458" text-anchor="middle">next hidden value</text>
+<path class="w" d="M585,340 L477,340"/><text class="e" x="531" y="328" text-anchor="middle">32 done</text>
+<path class="w" d="M360,382 C420,570 960,570 990,384"/><text class="e" x="690" y="562" text-anchor="middle">output &lt; 9: next output (10 times)</text>
+<path class="w" d="M285,340 L197,340"/><text class="e" x="241" y="328" text-anchor="middle">output = 9</text>
+<path class="w" d="M110,298 L110,154"/><text class="s" x="120" y="230">always</text>
+<text class="s" x="30" y="606">Blue = layer 1 (runs 32 times). Orange = layer 2 (runs 10 times). Each arrow is taken on a rising clock edge.</text>
+</svg>

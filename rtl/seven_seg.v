@@ -2,6 +2,7 @@
 
 // seven_seg.v - 8-digit common-anode seven-segment driver for Nexys A7-100T.
 // Displays: "<img_num> - t <true_label> - P <pred_digit>"
+// In draw mode (image from the laptop) it shows "-- - t - - P <pred_digit>".
 // All an[7:0], seg[6:0] (CA..CG), and dp signals are active-low.
 module seven_seg #(
     parameter REFRESH_MSB = 19  // ~763 Hz digit-scan rate at 100 MHz
@@ -9,6 +10,7 @@ module seven_seg #(
     input  wire       clk,
     input  wire       rst_n,
     input  wire [3:0] img_sel,
+    input  wire       draw_mode,  // 1 = drawn image: no number, no true label
     input  wire [3:0] true_label,
     input  wire [3:0] pred_digit,
     input  wire       pred_valid,
@@ -50,11 +52,11 @@ module seven_seg #(
         case (digit_sel)
             3'd7: begin
                 an  = 8'b0111_1111;
-                sym = {1'b0, img_tens};
+                sym = draw_mode ? SYM_DASH : {1'b0, img_tens};
             end
             3'd6: begin
                 an  = 8'b1011_1111;
-                sym = {1'b0, img_ones};
+                sym = draw_mode ? SYM_DASH : {1'b0, img_ones};
             end
             3'd5: begin
                 an  = 8'b1101_1111;
@@ -66,7 +68,7 @@ module seven_seg #(
             end
             3'd3: begin
                 an  = 8'b1111_0111;
-                sym = {1'b0, true_label};
+                sym = draw_mode ? SYM_DASH : {1'b0, true_label};
             end
             3'd2: begin
                 an  = 8'b1111_1011;
