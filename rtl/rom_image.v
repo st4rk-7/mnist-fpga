@@ -10,7 +10,7 @@ module rom_image (
     output reg  [7:0]   data_b
 );
 
-    reg [7:0] mem [0:12543];
+    (* rom_style = "block" *) reg [7:0] mem [0:12543];
 
     initial begin
         $readmemh("data/images.hex", mem);

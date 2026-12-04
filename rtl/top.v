@@ -8,6 +8,8 @@ module top (
     input  wire        rst_n,
     input  wire        start,
     input  wire [3:0]  img_sel,     // which test image (0..15)
+    input  wire [13:0] vga_addr,    // port B address from VGA controller
+    output wire [7:0]  vga_pixel,   // port B pixel data (0..127)
     output wire [3:0]  digit,       // the predicted digit (from argmax)
     output wire        busy,
     output wire        done
@@ -50,7 +52,7 @@ module top (
     rom_weights u_w  (.clk(clk), .addr(w_addr), .data(weight));
     rom_bias    u_b  (.clk(clk), .addr(b_addr), .data(bias));
     rom_image   u_im (.clk(clk), .addr_a(px_addr), .data_a(image_px),
-                      .addr_b(14'd0), .data_b());   // port b unused here
+                      .addr_b(vga_addr), .data_b(vga_pixel));
 
     hidden_buf  u_hb (
         .clk(clk), .we(h_we), .addr(h_addr),

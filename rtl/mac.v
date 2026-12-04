@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module mac (
+(* use_dsp = "yes" *) module mac (
     input  wire               clk,
     input  wire               rst_n,
     input  wire               load_bias,
@@ -16,7 +16,8 @@ module mac (
     wire signed [16:0] product;
     assign product = $signed({1'b0, pixel}) * weight;
 
-    always @(posedge clk or negedge rst_n) begin
+    // Synchronous reset allows Vivado to pack the MAC into a DSP48E1 slice
+    always @(posedge clk) begin
         if (!rst_n) begin
             // TODO 1: Reset acc to 0
             acc <= 24'sd0;

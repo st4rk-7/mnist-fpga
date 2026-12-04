@@ -9,7 +9,7 @@ module rom_weights (
 );
 
     // 25,408 words, each containing one signed 8-bit weight.
-    reg signed [7:0] mem [0:25407];
+    (* rom_style = "block" *) reg signed [7:0] mem [0:25407];
 
     // $readmemh is the only allowed initialization operation in rtl/.
     initial begin
