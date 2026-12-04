@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MNIST Digit Recognition Accelerator on the Nexys A7 — Final Report</title>
+<style>
+@page { size: A4; margin: 22mm 20mm 22mm 20mm;
+  @bottom-center { content: counter(page); font: 9pt Inter, sans-serif; color: #6b7280; }
+  @top-right { content: "EC5202 · Group 15 · MNIST accelerator"; font: 8pt Inter, sans-serif; color: #9aa0ad; } }
+@page :first { @bottom-center { content: none; } @top-right { content: none; } }
+html { font-family: Inter, sans-serif; font-size: 10pt; line-height: 1.5; color: #1a1d24; }
+body { margin: 0; }
+h1 { font-size: 17pt; margin: 22pt 0 8pt; color: #10131a; }
+h1.page { page-break-before: always; margin-top: 0; }
+h1.nobreak { page-break-before: avoid; }
+h2 { font-size: 12.5pt; margin: 16pt 0 5pt; color: #10131a; }
+h3 { font-size: 10.5pt; margin: 12pt 0 3pt; }
+h1, h2, h3 { page-break-after: avoid; }
+p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 2pt; }
+code, pre { font-family: "JetBrains Mono NL", monospace; font-size: 8.2pt; font-variant-ligatures: none; }
+code { background: #f3f4f6; padding: 0 2pt; border-radius: 2pt; }
+pre { background: #f6f7f9; border: 1px solid #e3e5ea; border-radius: 4pt; padding: 7pt 9pt; line-height: 1.35; page-break-inside: avoid; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9pt; page-break-inside: avoid; }
+th, td { border-bottom: 1px solid #e3e5ea; padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+th { background: #f3f4f6; font-weight: 600; border-bottom: 1.5px solid #c9ccd4; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tcap { font-size: 8.6pt; color: #4b5160; text-align: left; margin: 8pt 0 0; page-break-after: avoid; }
+figure { margin: 8pt 0 12pt; page-break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid #e3e5ea; border-radius: 3pt; }
+figure.half { width: 49%; display: inline-block; vertical-align: top; margin-right: 1%; }
+figcaption { font-size: 8.6pt; color: #4b5160; margin-top: 4pt; }
+.lead { font-size: 10.5pt; }
+.box { border-left: 3px solid #2f6fe0; background: #f5f8ff; padding: 6pt 9pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+.ok { color: #157a45; font-weight: 600; }
+/* title page */
+.cover { height: 250mm; display: flex; flex-direction: column; }
+.cover .course { font-size: 10pt; color: #4b5160; letter-spacing: .04em; text-transform: uppercase; margin-top: 18mm; }
+.cover h1 { font-size: 26pt; line-height: 1.15; margin: 8pt 0 6pt; page-break-before: avoid; }
+.cover .sub { font-size: 12.5pt; color: #4b5160; margin-bottom: 18mm; }
+.cover table { font-size: 10pt; width: 85%; }
+.cover .meta { margin-top: auto; font-size: 9.5pt; color: #4b5160; }
+/* toc */
+.toc { list-style: none; padding: 0; font-size: 10.5pt; } .toc li { margin: 4pt 0; }
+.toc li.s { padding-left: 14pt; font-size: 9.4pt; color: #3b4150; }
+.toc a { color: inherit; text-decoration: none; }
+.toc a::after { content: leader('.') target-counter(attr(href), page); }
+a { color: #2f6fe0; text-decoration: none; }
+.abstract { border: 1px solid #e3e5ea; border-radius: 4pt; padding: 9pt 12pt; margin: 10pt 0; }
+.keys { font-size: 9pt; color: #4b5160; }
+</style>
+</head>
+<body>
+
+<!-- ======================= TITLE PAGE ======================= -->
+<section class="cover">
+  <div class="course">EC5202 Digital System Design with HDL · Final project report</div>
+  <h1>A Handwritten Digit Recognition Accelerator on an FPGA</h1>
+  <div class="sub">A 784 → 32 → 10 neural network in Verilog on the Digilent Nexys A7-100T, checked bit for bit against a Python model</div>
+  <table>
+    <tr><th>Name</th><th>Registration no.</th><th>Role</th></tr>
+    <tr><td>[Name 1]</td><td>[Reg. no.]</td><td>Python model and testing</td></tr>
+    <tr><td>[Name 2]</td><td>[Reg. no.]</td><td>Controller and memories</td></tr>
+    <tr><td>[Name 3]</td><td>[Reg. no.]</td><td>Compute (MAC, ReLU-clip, argmax)</td></tr>
+    <tr><td>[Name 4]</td><td>[Reg. no.]</td><td>Board, display and UART</td></tr>
+  </table>
+  <div class="meta">
+    <b>Group 15</b><br>
+    Submitted: 10 December 2026<br>
+    Source code: github.com/st4rk-7/mnist-fpga<br>
+    Demonstration video: submitted with this report (4 min 12 s)
+  </div>
+</section>
+
+<!-- ======================= ABSTRACT + TOC ======================= -->
+<h1 id="abstract" class="page">Abstract</h1>
+<div class="abstract">
+<p>We designed, verified and built a hardware accelerator that recognises handwritten digits (0–9) from the MNIST dataset. The design runs on the Artix-7 FPGA of a Digilent Nexys A7-100T board and is written in Verilog-2001. It computes a fully connected neural network with 784 inputs, 32 hidden neurons and 10 outputs, using 8-bit signed weights and a 24-bit accumulator.</p>
+<p>The network was trained in Python with NumPy and then converted to integers. The 8-bit model is correct on <b>96.80 %</b> of the 10,000 MNIST test images, the same as the floating-point model (96.77 %). A Python "golden model" computes every intermediate value, and the hardware matches it exactly: all 16 stored test images give the same hidden values and the same digit in simulation and on the real board.</p>
+<p>One multiply-accumulate (MAC) unit, packed into a single DSP48 slice, does all 25,408 multiplications. One digit takes <b>25,494 clock cycles = 255 µs</b> at 100 MHz. Timing is met with <b>0.708 ns</b> of slack. The whole design uses 603 LUTs (about 1 % of the chip), 554 flip-flops, 13.5 block RAMs and 1 DSP. The board shows the input image, the predicted digit and the 32 hidden-neuron values on a VGA monitor, and the seven-segment display shows the true and predicted digit. As an extra, a laptop program lets a user draw a digit with the mouse; it is sent to the FPGA over the USB-UART and recognised live.</p>
+<p class="keys"><b>Keywords:</b> FPGA, Verilog, neural network, MNIST, fixed-point, quantization, multiply-accumulate, finite state machine, block RAM, VGA, UART.</p>
+</div>
+
+<h1 class="page">Contents</h1>
+<ul class="toc">
+  <li><a href="#intro">1 Introduction</a></li>
+  <li><a href="#background">2 Background</a></li>
+  <li><a href="#overview">3 System overview</a></li>
+  <li><a href="#model">4 Software model: training and 8-bit conversion</a></li>
+  <li><a href="#hw">5 Hardware design</a></li>
+  <li class="s"><a href="#datapath">5.1 Datapath</a></li>
+  <li class="s"><a href="#mem">5.2 Memories</a></li>
+  <li class="s"><a href="#fsm">5.3 Controller (finite state machine)</a></li>
+  <li class="s"><a href="#compute">5.4 Compute blocks: MAC, ReLU-clip, argmax</a></li>
+  <li class="s"><a href="#board">5.5 Board input and output</a></li>
+  <li class="s"><a href="#uart">5.6 Live drawing over UART</a></li>
+  <li class="s"><a href="#hwmap">5.7 What hardware each block becomes</a></li>
+  <li><a href="#verif">6 Verification</a></li>
+  <li><a href="#results">7 Implementation results</a></li>
+  <li><a href="#discussion">8 Discussion</a></li>
+  <li><a href="#team">9 Team contributions</a></li>
+  <li><a href="#conclusion">10 Conclusion</a></li>
+  <li><a href="#refs">References</a></li>
+  <li><a href="#appA">Appendix A: Repository and how to reproduce</a></li>
+  <li><a href="#appB">Appendix B: Pin assignments</a></li>
+</ul>
+
+<!-- ======================= 1 INTRODUCTION ======================= -->
+<h1 id="intro" class="page">1 Introduction</h1>
+<p>Neural networks are usually run on CPUs and GPUs. Many small devices cannot use them, because they need low power, low cost or a fixed response time. An FPGA can run a network as dedicated hardware: every clock cycle does useful work, and the time per answer is known exactly. The goal of this project was to build such an accelerator ourselves, from the network maths down to the board pins, and to prove that it computes exactly what the trained model computes.</p>
+
+<h2>1.1 Objectives</h2>
+<ol>
+  <li>Train a small neural network for MNIST digits that is above <b>95 %</b> accurate after conversion to 8-bit integers.</li>
+  <li>Implement the network in Verilog with block RAM for all weights and images, and run it at <b>100 MHz</b> on the Nexys A7-100T.</li>
+  <li>Make the hardware match a Python golden model <b>bit for bit</b>, including its mistakes.</li>
+  <li>Give every module a self-checking testbench that prints PASS or FAIL.</li>
+  <li>Build a clear demonstration: switches choose an image, a button starts the network, and the result appears on a VGA monitor, the seven-segment display and LEDs.</li>
+</ol>
+
+<h2>1.2 Scope</h2>
+<p>The network size (784 → 32 → 10) and the number formats were fixed early (week 2) so that the four team members could work in parallel. We chose one MAC unit instead of many, because the main aim was a design that is correct and easy to explain. Section 8 describes how to make it about 8 times faster. Training is done offline on a laptop; the FPGA only does inference.</p>
+
+<h2>1.3 Report structure</h2>
+<p>Section 2 gives the background. Section 3 shows the whole system. Section 4 explains training and 8-bit conversion. Section 5 describes each hardware block and Section 6 how we verified it. Section 7 gives the measured results, Section 8 discusses problems, limits and future work, and Section 9 lists who did what.</p>
+
+<!-- ======================= 2 BACKGROUND ======================= -->
+<h1 id="background">2 Background</h1>
+<h2>2.1 The MNIST dataset</h2>
+<p>MNIST [1] contains 70,000 grey-scale images of handwritten digits: 60,000 for training and 10,000 for testing. Each image is 28 × 28 = 784 pixels, with values from 0 (black) to 255 (white). It is the standard first benchmark for digit recognition.</p>
+
+<h2>2.2 A fully connected network</h2>
+<p>Our network has two layers. Each <b>neuron</b> multiplies every input by its own weight, adds all the products and a bias, and passes the total through an activation function:</p>
+<div class="box">
+<b>Layer 1</b> (32 neurons, n = 0…31): &nbsp; acc<sub>n</sub> = b1<sub>n</sub> + Σ<sub>i=0…783</sub> w1<sub>n,i</sub> · pixel<sub>i</sub> &nbsp;→&nbsp; hidden<sub>n</sub> = min(127, max(0, acc<sub>n</sub>) &gt;&gt; 11)<br>
+<b>Layer 2</b> (10 outputs, m = 0…9): &nbsp; score<sub>m</sub> = b2<sub>m</sub> + Σ<sub>j=0…31</sub> w2<sub>m,j</sub> · hidden<sub>j</sub><br>
+<b>Answer:</b> &nbsp; digit = argmax<sub>m</sub> score<sub>m</sub> (on a tie, the lower index wins)
+</div>
+<p>Each hidden neuron learns to detect one pattern of strokes (for example "a loop at the top" or "a vertical line on the right"). Each output neuron adds up evidence from the 32 patterns for its digit. The biggest of the 10 scores is the answer. In total one image needs 784 × 32 + 32 × 10 = <b>25,408 multiply-adds</b>.</p>
+
+<h2>2.3 Fixed-point arithmetic</h2>
+<p>Floating-point maths is large and slow in FPGA logic. Integer maths is small and fast. We therefore store every weight as an 8-bit signed integer (−127…127), every bias as a 16-bit signed integer, and every pixel as a 7-bit unsigned value (0…127). A scale factor is chosen so the integer network gives the same answers as the float one [6]. "&gt;&gt; 11" (divide by 2,048) brings the large layer-1 totals back to the 0…127 range so they can be used as inputs to layer 2.</p>
+
+<h2>2.4 FPGA resources we use</h2>
+<ul>
+  <li><b>Block RAM (BRAM)</b>: 36-kbit memory blocks inside the FPGA [3]. Our weights and images are stored here. A BRAM read is <b>synchronous</b>: the data appears one clock after the address.</li>
+  <li><b>DSP48E1 slice</b>: a hard multiplier with an adder and register [4]. One slice does a full multiply-accumulate in one clock.</li>
+  <li><b>LUTs and flip-flops</b>: general logic for the controller, counters, comparators and display drivers.</li>
+</ul>
+<p>The XC7A100T on the Nexys A7 [2] has 63,400 LUTs, 126,800 flip-flops, 135 BRAM tiles and 240 DSP slices, and a 100 MHz oscillator.</p>
+
+<!-- ======================= 3 SYSTEM OVERVIEW ======================= -->
+<h1 id="overview">3 System overview</h1>
+<p>Figure 1 shows the complete system. The accelerator core (<code>top</code>) contains the network. Around it, <code>nexys_top</code> connects the board: switches, buttons, LEDs, the seven-segment display, the VGA port and the USB-UART.</p>
+<figure><img src="fig/system.svg"><figcaption><b>Figure 1.</b> System overview. Green: things outside the FPGA. Blue: control and interface logic. Grey: memory. Orange: the accelerator core, shown in detail in Figure 2.</figcaption></figure>
+
+<h2>3.1 How the demonstration works</h2>
+<p><b>Mode 1, stored images.</b> 16 MNIST test images are stored in block RAM. The switches SW3–SW0 choose one (0–15). Pressing the centre button BTNC starts the network. After 255 µs the result appears:</p>
+<ul>
+  <li>The <b>VGA monitor</b> shows the input image 8 times larger, the predicted digit as a large 7-segment shape, and 32 bars for the hidden-neuron values. The border is <span style="color:#157a45">green</span> when the prediction equals the true label and <span style="color:#c62828">red</span> when it is wrong; cyan means "waiting".</li>
+  <li>The <b>seven-segment display</b> shows the image number, "t" with the true digit, and "P" with the predicted digit.</li>
+  <li><b>LED0</b> means "done" and <b>LED1</b> means "correct".</li>
+</ul>
+<p><b>Mode 2, live drawing.</b> A Python program on the laptop (<code>draw_ui.py</code>) lets the user draw a digit with the mouse. When the mouse is released, the 28 × 28 image is sent to the FPGA over the USB-UART. The FPGA runs the network automatically, shows the result in <span style="color:#a07800">yellow</span> (there is no true label to compare with), and sends the 32 hidden values and the digit back. The laptop checks them against its own copy of the 8-bit model. Moving a switch or pressing BTNC returns to Mode 1.</p>
+
+<p class="tcap"><b>Table 1.</b> Main specifications.</p>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Network</td><td>784 → 32 (ReLU) → 10, fully connected</td></tr>
+<tr><td>Number formats</td><td>pixel 0…127 unsigned · weight 8-bit signed · bias 16-bit signed · accumulator 24-bit signed</td></tr>
+<tr><td>Parameters</td><td>25,408 weights + 42 biases</td></tr>
+<tr><td>Clock</td><td>100 MHz (one MAC per clock)</td></tr>
+<tr><td>Time per digit</td><td>25,494 clocks = 254.9 µs (about 3,900 digits per second)</td></tr>
+<tr><td>Accuracy (10,000 test images)</td><td>96.80 % (8-bit) · 96.77 % (floating point)</td></tr>
+<tr><td>Outputs</td><td>VGA 640 × 480 at 60 Hz, 8-digit seven-segment, 2 LEDs, UART 115,200 baud</td></tr>
+</table>
+
+<!-- ======================= 4 SOFTWARE MODEL ======================= -->
+<h1 id="model">4 Software model: training and 8-bit conversion</h1>
+<p>Python is the "referee" of the project. It trains the network, converts it to integers, computes the exact answer the hardware must give, and writes the memory files for Verilog. All scripts are in <code>python/</code> and use only NumPy.</p>
+
+<h2>4.1 Training (<code>train.py</code>)</h2>
+<p>Pixels are first reduced to 0…127 (shift right by 1), exactly as on the FPGA, then divided by 127 for training. The network is trained with softmax cross-entropy loss and the Adam optimiser [5] (learning rate 0.001, β₁ = 0.9, β₂ = 0.999), batch size 128, for 18 epochs. Weights start with He initialisation and a fixed random seed (42), so the result is <b>repeatable</b>: retraining on 5 December 2026 produced exactly the same 25,408 weights that are in the repository. Training takes about 25 seconds on a laptop and reaches 98.6 % on training data and 96.77 % on the 10,000 test images.</p>
+
+<h2>4.2 Conversion to integers (<code>quantize.py</code>)</h2>
+<p>The float weights are scaled and rounded to integers. Two scale factors are used: s<sub>h</sub> for the hidden layer and s<sub>o</sub> for the scores.</p>
+<pre>w1_int = round(w1 · 2^11 · s_h / 127)      b1_int = round(b1 · 2^11 · s_h)
+w2_int = round(w2 · s_o / s_h)              b2_int = round(b2 · s_o)</pre>
+<p>With these formulas, the hardware value <code>hidden = acc &gt;&gt; 11</code> is s<sub>h</sub> times the float hidden value, and each score is s<sub>o</sub> times the float score. The script tries 12 × 10 = 120 pairs (s<sub>h</sub>, s<sub>o</sub>). It rejects any pair where a weight leaves −127…127 or a bias leaves the 16-bit range, and keeps the pair with the best accuracy on 1,200 training images. The chosen pair is <b>s<sub>h</sub> = 5, s<sub>o</sub> = 128</b>.</p>
+
+<p class="tcap"><b>Table 2.</b> The converted model.</p>
+<table>
+<tr><th>Quantity</th><th class="n">Value</th></tr>
+<tr><td>Layer-1 weight range</td><td class="n">−85 … 89</td></tr>
+<tr><td>Layer-2 weight range</td><td class="n">−42 … 35</td></tr>
+<tr><td>Layer-1 bias range</td><td class="n">−2,277 … 4,359</td></tr>
+<tr><td>Layer-2 bias range</td><td class="n">−26 … 41</td></tr>
+<tr><td>Hidden values clipped at 127 (all 10,000 test images)</td><td class="n">0 %</td></tr>
+<tr><td>Accuracy, floating point</td><td class="n">96.77 %</td></tr>
+<tr><td>Accuracy, 8-bit integer (same maths as the FPGA)</td><td class="n"><b>96.80 %</b> (9,680 / 10,000)</td></tr>
+<tr><td>Per-digit accuracy, lowest → highest</td><td class="n">94.6 % (digit 8) → 98.9 % (digit 1)</td></tr>
+</table>
+<p>The integer model is as accurate as the float model, so 8 bits are enough for this network.</p>
+
+<h2>4.3 Will the 24-bit accumulator overflow?</h2>
+<p>A 24-bit signed accumulator holds −8,388,608 … 8,388,607. We checked every running total for all 10,000 test images (not only the final totals). The largest running total in layer 1 is <b>306,102</b>, about 27 times below the limit. The largest score is 6,079. So 24 bits are safe, with more than 4 bits of spare range. The golden model (<code>golden.py</code>) also stops with an error if any total ever leaves the 24-bit range.</p>
+
+<h2>4.4 Golden model and memory files (<code>golden.py</code>, <code>export_hex.py</code>)</h2>
+<p><code>golden.py</code> runs the network one multiply at a time, in the same order as the hardware. <code>export_hex.py</code> then writes the files that Verilog loads with <code>$readmemh</code>:</p>
+<p class="tcap"><b>Table 3.</b> Memory files (one hexadecimal value per line, two's complement for negative numbers).</p>
+<table>
+<tr><th>File</th><th class="n">Lines</th><th class="n">Bits</th><th>Contents</th></tr>
+<tr><td><code>weights.hex</code></td><td class="n">25,408</td><td class="n">8</td><td>layer 1 at <code>n·784 + i</code>, then layer 2 at <code>25,088 + m·32 + j</code></td></tr>
+<tr><td><code>biases.hex</code></td><td class="n">42</td><td class="n">16</td><td>32 layer-1 biases, then 10 layer-2 biases</td></tr>
+<tr><td><code>images.hex</code></td><td class="n">12,544</td><td class="n">8</td><td>16 test images × 784 pixels, row by row</td></tr>
+<tr><td><code>labels.hex</code></td><td class="n">16</td><td class="n">4</td><td>true digit of each stored image</td></tr>
+<tr><td><code>exp_hidden.hex</code>, <code>exp_scores.hex</code>, <code>exp_digit.hex</code></td><td class="n">512, 160, 16</td><td class="n"></td><td>expected answers for the testbenches</td></tr>
+</table>
+<p>The 16 stored images cover all ten digits. On purpose, image 5 is a "5" that the model reads as a "6". This lets us show that the hardware copies the trained model exactly, <b>including its mistakes</b>, instead of giving a different (random) answer.</p>
+
+<!-- ======================= 5 HARDWARE ======================= -->
+<h1 id="hw">5 Hardware design</h1>
+<p>The design has 18 Verilog modules in <code>rtl/</code>, one module per file. We followed fixed rules: Verilog-2001; <code>&lt;=</code> in clocked blocks and <code>=</code> in combinational blocks; every combinational output gets a value on every path (no latches); <code>signed</code> on weights, biases and the accumulator; and modules connected by port name. <code>top.v</code> contains only wires and instances, no logic of its own.</p>
+
+<h2 id="datapath">5.1 Datapath</h2>
+<figure><img src="fig/datapath.svg"><figcaption><b>Figure 2.</b> The accelerator core (<code>rtl/top.v</code>). Solid arrows carry data; dashed arrows carry addresses and control from the controller. The first multiplexer chooses a stored image or the laptop drawing; the second chooses the layer-1 input (pixel) or the layer-2 input (hidden value).</figcaption></figure>
+<p>Only one MAC unit exists. It is shared by every neuron of both layers, one after the other:</p>
+<ol>
+  <li><b>Layer 1, 32 times:</b> load the bias into the accumulator; add 784 products <i>pixel × weight</i>; pass the total through ReLU-clip; write the 8-bit result into <code>hidden_buf</code>.</li>
+  <li><b>Layer 2, 10 times:</b> load the bias; add 32 products <i>hidden × weight</i>; give the total (the score) to <code>argmax</code>.</li>
+  <li>After the 10th score, <code>argmax</code> holds the predicted digit and the controller pulses <code>done</code>.</li>
+</ol>
+<p>Layer 1 and layer 2 never run at the same time, so the same MAC, the same weight ROM and the same bias ROM serve both. The input multiplexer <code>mac_pixel = layer ? hidden_rd : image_px</code> is the only difference between the two layers. Both inputs are 0…127, so the MAC does not need to know which layer it is in.</p>
+
+<h2 id="mem">5.2 Memories</h2>
+<p class="tcap"><b>Table 4.</b> Memories in the design. All reads are synchronous: data arrives one clock after the address.</p>
+<table>
+<tr><th>Module</th><th class="n">Size</th><th>Implemented as</th><th>Notes</th></tr>
+<tr><td><code>rom_weights</code></td><td class="n">25,408 × 8</td><td>block RAM</td><td>signed output; address from the controller</td></tr>
+<tr><td><code>rom_bias</code></td><td class="n">42 × 16</td><td>block RAM</td><td>signed output; sign-extended to 24 bits in the MAC</td></tr>
+<tr><td><code>rom_image</code></td><td class="n">12,544 × 8</td><td>block RAM, dual-port</td><td>port A for the network, port B for VGA</td></tr>
+<tr><td><code>rom_label</code></td><td class="n">16 × 4</td><td>block RAM</td><td>true digit of each stored image</td></tr>
+<tr><td><code>draw_ram</code></td><td class="n">784 × 8</td><td>block RAM, 1 write + 2 read ports</td><td>image drawn on the laptop</td></tr>
+<tr><td><code>hidden_buf</code></td><td class="n">32 × 8</td><td>distributed (LUT) RAM</td><td>layer-1 results; one shared address</td></tr>
+</table>
+<p>The image ROM is dual-port so that the VGA controller can read the picture at any time without disturbing the network. Address of pixel <i>i</i> of image <i>k</i> is <code>k·784 + i</code>. The controller computes <code>k·784</code> without a multiplier, as <code>(k&lt;&lt;9) + (k&lt;&lt;8) + (k&lt;&lt;4)</code>, because 784 = 512 + 256 + 16. The shifts are only wiring, so this costs two small adders.</p>
+
+<h2 id="fsm">5.3 Controller (finite state machine)</h2>
+<p>The controller is a Moore state machine with 8 states (Figure 3). It produces every address and every control signal; the compute blocks only follow them. It has one shared input counter (0…783 in layer 1, 0…31 in layer 2), a hidden-neuron counter (0…31), an output counter (0…9) and a weight counter that walks through all 25,408 weight addresses in order.</p>
+<figure><img src="fig/fsm.svg"><figcaption><b>Figure 3.</b> Controller states. The state register is 4 bits wide.</figcaption></figure>
+<p class="tcap"><b>Table 5.</b> What each state does, and for how many clocks.</p>
+<table>
+<tr><th>State</th><th>Main outputs</th><th class="n">Clocks</th></tr>
+<tr><td>IDLE</td><td><code>busy</code> = 0; waits for <code>start</code></td><td class="n">—</td></tr>
+<tr><td>L1_BIAS</td><td><code>load_bias</code>: accumulator ← bias of neuron n; sends address 0</td><td class="n">1</td></tr>
+<tr><td>L1_MAC</td><td>sends addresses 1…783; <code>acc_en</code> adds one product per clock; one extra "drain" clock</td><td class="n">784</td></tr>
+<tr><td>L1_STORE</td><td><code>h_we</code>: hidden[n] ← ReLU-clip(acc); pre-loads the next bias address</td><td class="n">1</td></tr>
+<tr><td>L2_BIAS</td><td><code>load_bias</code>: accumulator ← bias of output m</td><td class="n">1</td></tr>
+<tr><td>L2_MAC</td><td>reads hidden 0…31 and the matching weights</td><td class="n">32</td></tr>
+<tr><td>ARGMAX</td><td><code>score_valid</code>: argmax compares score m</td><td class="n">1</td></tr>
+<tr><td>DONE</td><td>one-clock <code>done</code> pulse</td><td class="n">1</td></tr>
+</table>
+<p><b>Total time:</b> 32 × (1 + 784 + 1) + 10 × (1 + 32 + 1) + 2 = 25,152 + 340 + 2 = <b>25,494 clocks</b>. This matches the simulation exactly. Of these, 25,408 clocks do a multiply-add, so the MAC is busy 99.7 % of the time.</p>
+
+<h3>The one-clock block RAM delay</h3>
+<p>The most important timing detail is that block RAM gives its data one clock after the address (Figure 4). If the controller enabled the adder in the same clock as the address, the MAC would add the wrong (old) values. So the controller delays the enable by one clock in a flip-flop called <code>data_valid_d</code>, and <code>acc_en = data_valid_d</code>. After the last address (783), one extra "drain" clock adds the last product before L1_STORE. The bias address is also sent one clock early (in L1_STORE or ARGMAX), so the bias is ready when <code>load_bias</code> is high.</p>
+<figure><img src="fig/timing.svg"><figcaption><b>Figure 4.</b> Timing of one layer-1 neuron. Orange: data coming out of the block RAMs, one clock after its address.</figcaption></figure>
+
+<h2 id="compute">5.4 Compute blocks</h2>
+<h3>MAC unit (<code>mac.v</code>)</h3>
+<pre>wire signed [16:0] product;
+assign product = $signed({1'b0, pixel}) * weight;   // 0..127 x -127..127
+
+always @(posedge clk) begin
+    if (!rst_n)          acc &lt;= 24'sd0;
+    else if (load_bias)  acc &lt;= {{8{bias[15]}}, bias};   // sign-extend 16 -&gt; 24 bits
+    else if (acc_en)     acc &lt;= acc + product;
+end</pre>
+<p>The pixel is unsigned but the weight is signed. In Verilog, if one operand is unsigned the whole expression becomes unsigned, and negative weights would be read as large positive numbers. So we add a 0 bit in front of the pixel (<code>{1'b0, pixel}</code>) and mark it <code>$signed</code>; now both operands are signed and the product is correct. The bias is sign-extended by copying its top bit 8 times. Vivado maps the multiplier, the adder and the 24-bit register into <b>one DSP48E1 slice</b> (we asked for this with <code>(* use_dsp = "yes" *)</code>).</p>
+
+<h3>ReLU-clip (<code>relu_clip.v</code>)</h3>
+<pre>assign shifted = acc &gt;&gt;&gt; 11;                 // arithmetic shift = divide by 2048
+always @(*) begin
+    if (acc &lt; 0)                 out = 8'd0;    // ReLU
+    else if (shifted &gt; 24'sd127) out = 8'd127;  // saturate
+    else                         out = shifted[7:0];
+end</pre>
+<p>This is purely combinational. "acc &lt; 0" is just the sign bit. The shift by a constant costs nothing: it only chooses different wires. The compare with 127 is a few LUTs, and the output is a 3-way multiplexer. The result is written into <code>hidden_buf</code> in the L1_STORE clock.</p>
+
+<h3>Argmax (<code>argmax.v</code>)</h3>
+<p>Argmax receives the 10 scores one by one. For the first score (<code>out_idx == 0</code>) it always stores it; after that it replaces the stored best only if the new score is <b>strictly greater</b> (<code>&gt;</code>). So on a tie the lower digit wins, which is the same rule as NumPy's <code>argmax</code> in the golden model. Its hardware is one 24-bit signed comparator, a 24-bit register for the best score and a 4-bit register for its index.</p>
+
+<h2 id="board">5.5 Board input and output</h2>
+<ul>
+  <li><b><code>debounce.v</code></b>: two flip-flops synchronise the button to the clock (to avoid metastability). A 20-bit counter accepts a new button level only after it has been stable for 10 ms (1,000,000 clocks). The output is a single one-clock <code>start</code> pulse per press.</li>
+  <li><b><code>seven_seg.v</code></b>: the 8 digits share one set of segment wires, so the driver lights one digit at a time and moves to the next every 2<sup>17</sup> clocks (about 1.3 ms). The eye sees all 8 at once. It shows the image number, "t" + the true label and "P" + the prediction. The anodes and segments are active-low.</li>
+  <li><b><code>vga_ctrl.v</code></b>: standard 640 × 480 at 60 Hz timing. A pixel "tick" every 4 clocks gives the 25 MHz pixel rate. Horizontal and vertical counters make the sync pulses and tell which screen area is being drawn: the 28 × 28 image shown 8× larger (224 × 224 pixels, read from port B of the image memory), the predicted digit drawn as a 160 × 224 seven-segment shape, and 32 bars whose height is 4 × the hidden value. The image memory has a one-clock delay, but the pixel changes only every 4 clocks, so the data is always ready in time.</li>
+  <li><b>Result latch</b> (in <code>nexys_top.v</code>): <code>done</code> is only one clock long, so the digit, "done" and "correct" are stored in registers and held until the next start or switch change. <code>correct = (digit == true_label)</code>.</li>
+</ul>
+<div style="page-break-inside: avoid">
+<figure class="half"><img src="fig/photo_correct.jpg"><figcaption><b>Figure 5.</b> Image 7: the board predicts 7, which is correct, so the border and digit are green. The 32 hidden values are shown as bars.</figcaption></figure><figure class="half"><img src="fig/photo_wrong.jpg"><figcaption><b>Figure 6.</b> Image 5: the board predicts 6, so it is red. The Python model also says 6: the hardware copies the model exactly.</figcaption></figure>
+</div>
+
+<h2 id="uart">5.6 Live drawing over UART</h2>
+<p>This feature was added after the main design worked. It reuses the accelerator without changing the controller.</p>
+<ul>
+  <li><b><code>uart_rx.v</code> / <code>uart_tx.v</code></b>: 8 data bits, no parity, 1 stop bit at 115,200 baud. One bit lasts 100 MHz / 115,200 ≈ <b>868 clocks</b>. The receiver synchronises the input with two flip-flops, waits half a bit to reach the middle of the start bit, then samples each bit in its middle. A byte is accepted only if the stop bit is 1.</li>
+  <li><b><code>uart_link.v</code></b>: the protocol. The laptop sends the byte 0xFF, then 784 pixel bytes (0…127). Because a pixel is never 0xFF, 0xFF always restarts a frame, so a lost byte can never shift the image. After the 784th pixel the link pulses <code>frame_done</code>. When the network finishes, it sends back 32 hidden-value bytes and 1 digit byte.</li>
+  <li><b><code>draw_ram.v</code></b>: stores the drawing. A multiplexer in <code>top.v</code> (<code>draw_mode ? draw_px : rom_px</code>) feeds it to the MAC instead of the image ROM. Both memories have the same one-clock delay, so the controller timing does not change. The drawing sits at addresses 0…783, so in draw mode the controller is told "image 0".</li>
+  <li><b>Start logic</b>: the controller accepts <code>start</code> only in IDLE. So <code>frame_done</code> sets a <code>run_pending</code> flag, and the network starts as soon as it is idle: <code>start = btn_pulse | (run_pending &amp; !busy &amp; !done)</code>.</li>
+</ul>
+<p>Sending one drawing takes 785 bytes × 10 bits / 115,200 = 68 ms, and the reply 2.9 ms. The network itself needs only 0.255 ms, so the UART is the slowest part of this mode.</p>
+<figure><img src="fig/draw_ui.jpg"><figcaption><b>Figure 7.</b> The laptop program <code>python/draw_ui.py</code>. It shows the network, colours each hidden neuron by its value and shows the 10 scores. It can run the 8-bit model itself or send the drawing to the FPGA and compare the 33 bytes that come back.</figcaption></figure>
+<figure><img src="fig/photo_setup.jpg"><figcaption><b>Figure 8.</b> Live drawing: a "3" drawn on the laptop is sent over USB, recognised by the FPGA and shown in yellow on the monitor.</figcaption></figure>
+
+<h2 id="hwmap">5.7 What hardware each block becomes</h2>
+<p class="tcap"><b>Table 6.</b> Mapping from Verilog to FPGA hardware (from the Vivado reports).</p>
+<table>
+<tr><th>Module</th><th>Hardware after synthesis</th></tr>
+<tr><td><code>controller</code></td><td>4-bit state register; next-state logic in LUTs; counters = adders + flip-flops; <code>k·784</code> = shifts (wires) + 2 adders</td></tr>
+<tr><td><code>mac</code></td><td>one DSP48E1: 8×8 signed multiplier + 24-bit adder + 24-bit register</td></tr>
+<tr><td><code>relu_clip</code></td><td>sign bit test, comparator, 3-way multiplexer (LUTs); shift = wiring</td></tr>
+<tr><td><code>argmax</code></td><td>24-bit signed comparator (LUTs + carry chain); 24 + 4 flip-flops</td></tr>
+<tr><td>input multiplexers</td><td>8-bit 2-to-1 multiplexers in LUTs</td></tr>
+<tr><td>ROMs, <code>draw_ram</code></td><td>RAMB36E1 / RAMB18E1 block RAM, loaded from <code>.hex</code> files at configuration</td></tr>
+<tr><td><code>hidden_buf</code></td><td>8 LUTs used as distributed RAM (32 × 8 bits)</td></tr>
+<tr><td><code>debounce</code></td><td>2-flip-flop synchroniser, 20-bit counter, edge detector</td></tr>
+<tr><td><code>seven_seg</code>, <code>vga_ctrl</code></td><td>counters, comparators and decoders in LUTs; output registers</td></tr>
+<tr><td><code>uart_rx</code>, <code>uart_tx</code></td><td>bit-time counters, bit counters, 8-bit (receive) and 10-bit (send) shift registers</td></tr>
+</table>
+
+<!-- ======================= 6 VERIFICATION ======================= -->
+<h1 id="verif">6 Verification</h1>
+<p>Our rule was: <b>Python is the referee, and the hardware must match it exactly at every step.</b> "Close" is not enough. If even one hidden value were different, there would be a bug, even if the final digit happened to be right. We tested in four levels:</p>
+<ol>
+  <li><b>Each block alone.</b> Python writes test vectors (<code>python/block_vectors.py</code>) with inputs and expected outputs, including edge cases: negative totals, totals at the 2,048 step, saturation at 127, negative scores and tied scores.</li>
+  <li><b>The full core, one image.</b> All 32 hidden values and all 10 scores of image 0 compared with the golden model.</li>
+  <li><b>The full core, all 16 images</b>, and the full board wrapper with the real button, display and VGA logic.</li>
+  <li><b>The real board.</b> The FPGA's 32 hidden values and digit, sent back over the UART, compared with Python.</li>
+</ol>
+<p>Every testbench reads its expected values from files, compares by itself and prints PASS or FAIL. No one has to read waveforms to know whether a test passed. Simulation uses Icarus Verilog:</p>
+<pre>iverilog -g2005 -Wall -o build/sim tb/tb_top.v rtl/*.v &amp;&amp; vvp build/sim</pre>
+
+<p class="tcap"><b>Table 7.</b> All 14 testbenches, run again on 5 December 2026. All pass.</p>
+<table>
+<tr><th>Testbench</th><th>What it checks</th><th>Result</th></tr>
+<tr><td><code>tb_mac</code></td><td>bias load, sign extension, signed products, accumulation against Python vectors</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_relu_clip</code></td><td>negative → 0, shift by 11, saturation at 127</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_argmax</code></td><td>largest of 10 scores, negative scores, tie → lower index</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_controller</code></td><td>every weight, pixel, hidden and bias address; number of each event</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_rom_weights</code>, <code>tb_rom_bias</code>, <code>tb_rom_image</code>, <code>tb_rom_label</code></td><td>file loading and one-clock read delay (both ports for the image ROM)</td><td class="ok">PASS (4)</td></tr>
+<tr><td><code>tb_hidden_buf</code></td><td>write and read back all 32 entries</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_top</code></td><td>whole core: all 16 images give the golden digit</td><td class="ok">16 / 16</td></tr>
+<tr><td><code>tb_nexys_top</code></td><td>board wrapper with debounce and display: LED0 (done), LED1 (correct) and the predicted digit on the 7-segment, for all 16 images</td><td class="ok">16 / 16</td></tr>
+<tr><td><code>tb_seven_seg</code></td><td>digit scanning, characters and active-low outputs</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_vga_ctrl</code></td><td>one full frame: sync pulse counts, image, digit and bar pixel counts</td><td class="ok">PASS</td></tr>
+<tr><td><code>tb_uart_draw</code></td><td>acts as the laptop: a broken frame, then images 3, 5 and 12 over UART; checks all 33 reply bytes; then returns to stored images</td><td class="ok">PASS</td></tr>
+</table>
+
+<p>For the board-level testbenches we set the debounce time and display refresh period to small values with parameters, so a full simulation takes seconds instead of hours. The design itself is unchanged.</p>
+<p>On the real board, all 16 stored images were sent through the UART path and the 33 returned bytes were compared with Python: <b>16 / 16 matched exactly</b>, hidden values and digit. In Mode 1 the board shows the same digit as the simulation; image 5 is read as 6, exactly like the golden model.</p>
+
+<!-- ======================= 7 RESULTS ======================= -->
+<h1 id="results">7 Implementation results</h1>
+<p>The design was synthesised, placed and routed with Vivado 2026.1 for the XC7A100T-1CSG324 device, with a 10 ns (100 MHz) clock constraint.</p>
+<p class="tcap"><b>Table 8.</b> Resource use after place and route (<code>build/vivado/post_route_util.rpt</code>).</p>
+<table>
+<tr><th>Resource</th><th class="n">Used</th><th class="n">Available</th><th class="n">Use</th></tr>
+<tr><td>Slice LUTs</td><td class="n">603</td><td class="n">63,400</td><td class="n">0.95 %</td></tr>
+<tr><td>&nbsp;&nbsp;of which LUT RAM (<code>hidden_buf</code>)</td><td class="n">8</td><td class="n">19,000</td><td class="n">0.04 %</td></tr>
+<tr><td>Flip-flops</td><td class="n">554</td><td class="n">126,800</td><td class="n">0.44 %</td></tr>
+<tr><td>Block RAM tiles (36 kbit)</td><td class="n">13.5</td><td class="n">135</td><td class="n">10.0 %</td></tr>
+<tr><td>DSP48E1 slices</td><td class="n">1</td><td class="n">240</td><td class="n">0.42 %</td></tr>
+<tr><td>I/O pins</td><td class="n">41</td><td class="n">210</td><td class="n">19.5 %</td></tr>
+<tr><td>Global clock buffers</td><td class="n">1</td><td class="n">32</td><td class="n">3.1 %</td></tr>
+</table>
+<p>Memory is the largest cost: the weights alone are 203 kbit. Logic is very small, because one MAC is reused 25,408 times.</p>
+
+<p class="tcap"><b>Table 9.</b> Timing after routing (<code>build/vivado/post_route_timing.rpt</code>).</p>
+<table>
+<tr><th>Check</th><th class="n">Worst slack</th><th class="n">Failing paths</th></tr>
+<tr><td>Setup (100 MHz)</td><td class="n">+0.708 ns</td><td class="n">0 of 1,740</td></tr>
+<tr><td>Hold</td><td class="n">+0.070 ns</td><td class="n">0</td></tr>
+<tr><td>Pulse width</td><td class="n">+3.750 ns</td><td class="n">0</td></tr>
+</table>
+<p>All timing constraints are met. The slowest path starts at the image block RAM output, goes through one LUT (the input multiplexer) and ends at the A input of the DSP48 multiplier: 5.49 ns of data delay inside a 10 ns clock, plus clock delays. A block RAM output is slow (about 2.5 ns), and this path also crosses part of the chip. If more speed were needed, a register on the multiplexer output (one more pipeline stage) would remove most of this path.</p>
+
+<p class="tcap"><b>Table 10.</b> Performance summary.</p>
+<table>
+<tr><th>Measure</th><th class="n">Value</th></tr>
+<tr><td>Clocks per digit (measured in simulation)</td><td class="n">25,494</td></tr>
+<tr><td>Time per digit at 100 MHz</td><td class="n">254.9 µs</td></tr>
+<tr><td>Throughput</td><td class="n">≈ 3,920 digits / s</td></tr>
+<tr><td>MAC busy</td><td class="n">99.7 %</td></tr>
+<tr><td>Accuracy, 10,000 MNIST test images (bit-exact model)</td><td class="n">96.80 %</td></tr>
+<tr><td>Hardware = Python, simulation</td><td class="n">16 / 16 images</td></tr>
+<tr><td>Hardware = Python, real board (hidden values + digit)</td><td class="n">16 / 16 images</td></tr>
+</table>
+<p>Note on accuracy: the board stores only 16 images, so we did not run all 10,000 images on the FPGA. Because the hardware matches the integer model exactly on every value we compared, the 96.80 % of the integer model is also the accuracy of the hardware.</p>
+
+<!-- ======================= 8 DISCUSSION ======================= -->
+<h1 id="discussion">8 Discussion</h1>
+<h2>8.1 Problems we solved</h2>
+<table>
+<tr><th>Problem</th><th>Cause</th><th>Solution</th></tr>
+<tr><td>MAC adds values one step late</td><td>block RAM data arrives one clock after the address</td><td><code>acc_en</code> delayed by one flip-flop (<code>data_valid_d</code>) plus one drain clock; bias address sent one clock early</td></tr>
+<tr><td>Negative weights became large positive numbers</td><td>mixing an unsigned pixel with a signed weight makes the whole expression unsigned</td><td>extend the pixel with a 0 bit and mark it <code>$signed</code></td></tr>
+<tr><td>Negative biases loaded wrongly</td><td>a 16-bit value placed in a 24-bit register without sign extension</td><td>copy bit 15 into the top 8 bits</td></tr>
+<tr><td>Python and hardware could disagree on ties</td><td>"&gt;" and "&gt;=" pick different winners</td><td>tie rule frozen in the specification: strictly greater, lower index wins</td></tr>
+<tr><td>Drawn image ignored if it arrived while the network was busy</td><td>the controller accepts <code>start</code> only in IDLE</td><td><code>run_pending</code> flag starts the run when the core becomes idle</td></tr>
+<tr><td>Weights out of 8-bit range or accuracy loss</td><td>one fixed scale factor does not fit both layers</td><td>separate scales for each layer, chosen by search (Section 4.2)</td></tr>
+</table>
+
+<h2>8.2 Design decisions</h2>
+<ul>
+  <li><b>One MAC.</b> Simple to control and to verify, and 255 µs per digit is already far faster than a person can draw. The cost is speed, not correctness.</li>
+  <li><b>Freeze the interfaces early.</b> Port lists, number formats, memory files and the address map were agreed in week 2 and written in <code>docs/PROJECT_CONTEXT.md</code>. After that, each member could build and test their part alone, and the parts fitted together the first time.</li>
+  <li><b>Bit-exact checking.</b> Comparing every hidden value, not only the final digit, finds bugs that the final digit can hide.</li>
+</ul>
+
+<h2>8.3 Limitations</h2>
+<ul>
+  <li>Only 16 test images are stored on the board. More would need more block RAM or loading over UART (which the drawing mode already supports).</li>
+  <li>The network is small. A convolutional network would be more accurate (above 99 %) but needs much more memory and control.</li>
+  <li>Hand drawings with a mouse look different from MNIST digits (thicker, not centred), so they are recognised less reliably than test images. The laptop program centres and scales the drawing like MNIST to reduce this.</li>
+  <li>Power was not measured.</li>
+</ul>
+
+<h2>8.4 Future work</h2>
+<ul>
+  <li><b>8 MACs in parallel.</b> Split each layer-1 neuron's 784 inputs over 8 MACs (8 weight ROM banks), then add the 8 partial totals. Time per digit falls to about 3,200 clocks (≈ 32 µs), using 8 DSPs (3 % of the chip).</li>
+  <li>Pipeline the BRAM → multiplexer → DSP path to raise the clock above 100 MHz.</li>
+  <li>Load new weights over the UART, so a new model can be tried without rebuilding the bitstream.</li>
+</ul>
+
+<!-- ======================= 9 TEAM ======================= -->
+<h1 id="team">9 Team contributions</h1>
+<p>Each member owned one part, wrote its testbench, and merged it into <code>main</code> only after the testbench passed. Each person worked on a Git branch named after their part (<code>python</code>, <code>control</code>, <code>compute</code>, <code>board</code>). Everyone can explain the whole design for the individual viva; we held a short walkthrough every week.</p>
+<table>
+<tr><th>Member</th><th>Part</th><th>Main work</th></tr>
+<tr><td>[Name 1]</td><td>Python and testing</td><td>training, 8-bit conversion and scale search, golden model, <code>.hex</code> export, test vectors, accuracy check, drawing program</td></tr>
+<tr><td>[Name 2]</td><td>Controller and memories</td><td>8-state FSM and counters, BRAM latency handling, all ROMs and the hidden buffer, memory testbenches, Git repository</td></tr>
+<tr><td>[Name 3]</td><td>Compute</td><td><code>mac</code> (DSP48), <code>relu_clip</code>, <code>argmax</code>, input multiplexer, <code>top.v</code> integration, full-core testbench</td></tr>
+<tr><td>[Name 4]</td><td>Board and display</td><td>constraints file, debounce, seven-segment driver, VGA screen, board wrapper, UART link, Vivado builds and programming</td></tr>
+</table>
+
+<!-- ======================= 10 CONCLUSION ======================= -->
+<h1 id="conclusion">10 Conclusion</h1>
+<p>We built a complete handwritten-digit recogniser on an FPGA, from training in Python to a working board with a VGA display and live drawing. All objectives were met:</p>
+<ul>
+  <li>The 8-bit model is <b>96.80 %</b> accurate, above the 95 % target and equal to the float model.</li>
+  <li>The design meets timing at <b>100 MHz</b> (slack 0.708 ns) and uses about <b>1 %</b> of the logic, 10 % of the block RAM and 1 DSP.</li>
+  <li>One digit takes <b>255 µs</b> (25,494 clocks), with the single MAC busy 99.7 % of the time.</li>
+  <li>The hardware matches the Python golden model <b>bit for bit</b> on all 16 stored images, in simulation and on the real board, including the one image the model gets wrong.</li>
+  <li>14 self-checking testbenches cover all 18 modules (debounce, UART and the drawing RAM through the board-level tests), and all pass.</li>
+</ul>
+<p>The main lesson is that careful interfaces and an exact software reference make hardware design much easier. Once the formats, addresses and the one-clock memory delay were written down and checked, the separate parts worked together as expected.</p>
+
+<!-- ======================= REFERENCES ======================= -->
+<h2 id="refs">References</h2>
+<ol style="font-size: 9pt">
+  <li>Y. LeCun, L. Bottou, Y. Bengio and P. Haffner, "Gradient-based learning applied to document recognition," <i>Proceedings of the IEEE</i>, vol. 86, no. 11, pp. 2278–2324, 1998.</li>
+  <li>Digilent Inc., <i>Nexys A7 Reference Manual</i>. Available: digilent.com/reference/programmable-logic/nexys-a7/reference-manual</li>
+  <li>AMD Xilinx, <i>7 Series FPGAs Memory Resources User Guide</i>, UG473.</li>
+  <li>AMD Xilinx, <i>7 Series DSP48E1 Slice User Guide</i>, UG479.</li>
+  <li>D. P. Kingma and J. Ba, "Adam: A method for stochastic optimization," in <i>Proc. ICLR</i>, 2015.</li>
+  <li>B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in <i>Proc. IEEE CVPR</i>, 2018, pp. 2704–2713.</li>
+  <li>AMD Xilinx, <i>Vivado Design Suite User Guide: Synthesis</i>, UG901.</li>
+  <li><i>IEEE Standard Verilog Hardware Description Language</i>, IEEE Std 1364-2001.</li>
+</ol>
+
+<!-- ======================= APPENDICES ======================= -->
+<h1 id="appA" class="page">Appendix A: Repository and how to reproduce</h1>
+<table>
+<tr><th>Folder</th><th>Contents</th></tr>
+<tr><td><code>rtl/</code></td><td>18 design modules (go on the FPGA)</td></tr>
+<tr><td><code>tb/</code></td><td>14 self-checking testbenches</td></tr>
+<tr><td><code>python/</code></td><td>training, conversion, golden model, <code>.hex</code> export, accuracy, drawing program</td></tr>
+<tr><td><code>data/</code></td><td>generated <code>.hex</code> files and test vectors</td></tr>
+<tr><td><code>constraints/</code></td><td>Nexys A7 pin file (<code>.xdc</code>)</td></tr>
+<tr><td><code>docs/</code></td><td>specification, design proposals, video script, this report</td></tr>
+</table>
+<pre># 1. Model (needs Python 3 + NumPy)
+python3 python/train.py          # about 25 s, writes data/float_model.npz
+python3 python/quantize.py       # chooses scales, prints 96.80 %
+python3 python/export_hex.py     # writes data/*.hex
+python3 python/accuracy.py       # accuracy of the exact FPGA model
+
+# 2. Simulation (Icarus Verilog), for example the whole core:
+iverilog -g2005 -Wall -o build/sim tb/tb_top.v rtl/*.v &amp;&amp; vvp build/sim
+
+# 3. Board: build in Vivado (top module nexys_top, constraints/*.xdc,
+#    add every data/*.hex file), then program:
+vivado -mode batch -source program_vivado.tcl
+
+# 4. Live drawing
+python3 python/draw_ui.py        # choose the USB serial port, press Connect</pre>
+
+<h1 id="appB">Appendix B: Pin assignments</h1>
+<p class="tcap"><b>Table 11.</b> Top-level ports of <code>nexys_top</code> (all LVCMOS33).</p>
+<table>
+<tr><th>Port</th><th>Pin(s)</th><th>Board part</th></tr>
+<tr><td><code>CLK100MHZ</code></td><td>E3</td><td>100 MHz oscillator (10 ns clock constraint)</td></tr>
+<tr><td><code>CPU_RESETN</code></td><td>C12</td><td>reset button, active-low</td></tr>
+<tr><td><code>BTNC</code></td><td>N17</td><td>centre button (start)</td></tr>
+<tr><td><code>SW[3:0]</code></td><td>J15, L16, M13, R15 (SW0…SW3)</td><td>image select</td></tr>
+<tr><td><code>LED[1:0]</code></td><td>H17, K15 (LED0, LED1)</td><td>done, correct</td></tr>
+<tr><td><code>SEG[6:0]</code>, <code>DP</code></td><td>T10, R10, K16, K13, P15, T11, L18 (CA…CG), H15</td><td>seven-segment cathodes</td></tr>
+<tr><td><code>AN[7:0]</code></td><td>J17, J18, T9, J14, P14, T14, K2, U13 (AN0…AN7)</td><td>seven-segment anodes</td></tr>
+<tr><td><code>VGA_R[3:0]</code></td><td>A3, B4, C5, A4</td><td>VGA red</td></tr>
+<tr><td><code>VGA_G[3:0]</code></td><td>C6, A5, B6, A6</td><td>VGA green</td></tr>
+<tr><td><code>VGA_B[3:0]</code></td><td>B7, C7, D7, D8</td><td>VGA blue</td></tr>
+<tr><td><code>VGA_HS</code>, <code>VGA_VS</code></td><td>B11, B12</td><td>VGA sync</td></tr>
+<tr><td><code>UART_TXD_IN</code>, <code>UART_RXD_OUT</code></td><td>C4, D4</td><td>USB-UART (laptop → FPGA, FPGA → laptop)</td></tr>
+</table>
+</body>
+</html>

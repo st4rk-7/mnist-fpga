@@ -63,7 +63,9 @@ module tb_nexys_top;
         .VGA_G      (vga_g),
         .VGA_B      (vga_b),
         .VGA_HS     (vga_hs),
-        .VGA_VS     (vga_vs)
+        .VGA_VS     (vga_vs),
+        .UART_TXD_IN  (1'b1),
+        .UART_RXD_OUT ()
     );
 
     always #5 clk = ~clk;  // 100 MHz

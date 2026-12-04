@@ -22,6 +22,8 @@ module tb_top;
     top dut (
         .clk(clk), .rst_n(rst_n), .start(start), .img_sel(img_sel),
         .vga_addr(14'd0), .vga_pixel(),
+        .draw_mode(1'b0), .draw_we(1'b0), .draw_waddr(10'd0), .draw_wdata(8'd0),
+        .hid_we(), .hid_addr(), .hid_data(),
         .digit(digit), .busy(busy), .done(done)
     );
 

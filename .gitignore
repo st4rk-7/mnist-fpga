@@ -29,3 +29,5 @@ AMD-signing-key.asc
 clockInfo.txt
 TRACE_LOG_FILE_IS_UNDEFINED
 .impeccable/
+# Rendered videos (large; rebuild with docs/video/build_demo.py)
+docs/video/*.mp4

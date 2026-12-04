@@ -1,0 +1,40 @@
+<svg width="1800" height="800" viewBox="60 128 1800 800" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5160"/></marker></defs>
+<style> text{font-family:Inter,sans-serif}
+ .t{fill:#1a1d24;font-size:30px;font-weight:600}.s{fill:#4b5160;font-size:22px}
+ .ctl{fill:#e8f0ff;stroke:#2f6fe0;stroke-width:3}.mem{fill:#f3f4f6;stroke:#7b8190;stroke-width:3}
+ .cmp{fill:#fff3dc;stroke:#d98a00;stroke-width:3}.io{fill:#e4f6ec;stroke:#1f9d5a;stroke-width:3}
+ .w{stroke:#4b5160;stroke-width:3;fill:none;marker-end:url(#a)}.d{stroke:#2f6fe0;stroke-width:2.5;fill:none;stroke-dasharray:8 7;marker-end:url(#a)}
+ .h{fill:#1a1d24;font-size:44px;font-weight:700}.lg{fill:#4b5160;font-size:22px}
+</style>
+<rect x="0" y="0" width="1920" height="1080" fill="#ffffff"/>
+<rect x="60" y="130" width="1800" height="800" rx="20" fill="none" stroke="#d6d9e0" stroke-width="2"/>
+<rect class="ctl" x="760" y="170" width="400" height="110" rx="14"/><text class="t" x="960" y="215" text-anchor="middle">controller (FSM)</text><text class="s" x="960" y="252" text-anchor="middle">8 states · addresses + control</text>
+<rect class="mem" x="110" y="380" width="300" height="100" rx="14"/><text class="t" x="260" y="422" text-anchor="middle">rom_image</text><text class="s" x="260" y="456" text-anchor="middle">16 test images</text>
+<rect class="mem" x="110" y="520" width="300" height="100" rx="14"/><text class="t" x="260" y="562" text-anchor="middle">draw_ram</text><text class="s" x="260" y="596" text-anchor="middle">laptop drawing (UART)</text>
+<rect class="mem" x="760" y="760" width="300" height="100" rx="14"/><text class="t" x="910" y="802" text-anchor="middle">rom_weights</text><text class="s" x="910" y="836" text-anchor="middle">25,408 × 8-bit</text>
+<rect class="mem" x="1100" y="760" width="260" height="100" rx="14"/><text class="t" x="1230" y="802" text-anchor="middle">rom_bias</text><text class="s" x="1230" y="836" text-anchor="middle">42 × 16-bit</text>
+<path d="M520,420 L580,450 L580,560 L520,590 Z" class="ctl"/><text class="s" x="550" y="512" text-anchor="middle">mux</text>
+<path d="M650,420 L710,450 L710,560 L650,590 Z" class="ctl"/><text class="s" x="680" y="512" text-anchor="middle">mux</text>
+<rect class="cmp" x="800" y="430" width="260" height="150" rx="14"/><text class="t" x="930" y="490" text-anchor="middle">mac</text><text class="s" x="930" y="526" text-anchor="middle">pixel × weight + acc</text><text class="s" x="930" y="556" text-anchor="middle">1 DSP48 · 24-bit</text>
+<rect class="cmp" x="1140" y="430" width="260" height="150" rx="14"/><text class="t" x="1270" y="490" text-anchor="middle">relu_clip</text><text class="s" x="1270" y="526" text-anchor="middle">max(0, acc) &gt;&gt;&gt; 11</text><text class="s" x="1270" y="556" text-anchor="middle">clip to 0..127</text>
+<rect class="mem" x="1480" y="430" width="300" height="150" rx="14"/><text class="t" x="1630" y="490" text-anchor="middle">hidden_buf</text><text class="s" x="1630" y="526" text-anchor="middle">32 hidden values</text>
+<rect class="cmp" x="1140" y="640" width="260" height="100" rx="14"/><text class="t" x="1270" y="682" text-anchor="middle">argmax</text><text class="s" x="1270" y="716" text-anchor="middle">biggest of 10 scores</text>
+<rect class="io" x="1480" y="640" width="300" height="100" rx="14"/><text class="t" x="1630" y="682" text-anchor="middle">digit 0–9</text><text class="s" x="1630" y="716" text-anchor="middle">→ VGA · 7-seg · UART</text>
+<path class="w" d="M410,430 L518,465"/><path class="w" d="M410,570 L518,545"/>
+<path class="w" d="M580,505 L648,505"/><path class="w" d="M710,505 L798,505"/>
+<path class="w" d="M910,760 L910,582"/><path class="w" d="M1100,810 L1030,810 L1030,582"/>
+<path class="w" d="M1060,505 L1138,505"/><path class="w" d="M1400,505 L1478,505"/>
+<path class="w" d="M1630,580 L1630,610 L680,610 L680,592"/>
+<path class="w" d="M1060,560 L1100,560 L1100,690 L1138,690"/><path class="w" d="M1400,690 L1478,690"/>
+<path class="d" d="M760,250 L260,250 L260,378"/><path class="d" d="M1160,250 L1630,250 L1630,428"/>
+<path class="d" d="M930,280 L930,428"/><path class="d" d="M1160,225 L1820,225 L1820,880 L1362,880 L1362,862"/>
+<path class="d" d="M760,225 L680,225 L680,418"/>
+<text class="s" x="470" y="400">layer 1</text>
+<text class="s" x="720" y="640">layer 2 input</text>
+<rect x="110" y="888" width="22" height="22" class="ctl"/><text class="lg" x="144" y="906">control</text>
+<rect x="250" y="888" width="22" height="22" class="mem"/><text class="lg" x="284" y="906">memory (block RAM)</text>
+<rect x="510" y="888" width="22" height="22" class="cmp"/><text class="lg" x="544" y="906">compute</text>
+<line x1="660" y1="899" x2="710" y2="899" class="w"/><text class="lg" x="724" y="906">data</text>
+<line x1="800" y1="899" x2="850" y2="899" class="d"/><text class="lg" x="864" y="906">addresses / control</text>
+</svg>

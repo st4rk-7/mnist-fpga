@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450">
+<style>
+ text{font-family:Inter,sans-serif;fill:#1a1d24}
+ .n{font-size:17px;font-weight:600}.v{font-size:14px}.s{font-size:14px;fill:#4b5160}
+ .sig{stroke:#1a1d24;stroke-width:2;fill:none}.bus{stroke:#1a1d24;stroke-width:1.6;fill:#ffffff}
+ .hi{fill:#e8f0ff}.am{fill:#fff3dc}.gr{stroke:#c9ccd4;stroke-width:1;stroke-dasharray:4 4}
+</style>
+<rect width="1200" height="450" fill="#fff"/>
+<!-- 10 clock columns, x0=200, w=95 -->
+<g class="gr">
+<line x1="200" y1="20" x2="200" y2="380"/><line x1="295" y1="20" x2="295" y2="380"/><line x1="390" y1="20" x2="390" y2="380"/><line x1="485" y1="20" x2="485" y2="380"/><line x1="580" y1="20" x2="580" y2="380"/><line x1="675" y1="20" x2="675" y2="380"/><line x1="770" y1="20" x2="770" y2="380"/><line x1="865" y1="20" x2="865" y2="380"/><line x1="960" y1="20" x2="960" y2="380"/><line x1="1055" y1="20" x2="1055" y2="380"/><line x1="1150" y1="20" x2="1150" y2="380"/>
+</g>
+<text class="n" x="20" y="50">clk</text>
+<path class="sig" d="M200,60 L200,30 L247,30 L247,60 L295,60 L295,30 L342,30 L342,60 L390,60 L390,30 L437,30 L437,60 L485,60 L485,30 L532,30 L532,60 L580,60 L580,30 L627,30 L627,60 L675,60 L675,30 L722,30 L722,60 L770,60 L770,30 L817,30 L817,60 L865,60 L865,30 L912,30 L912,60 L960,60 L960,30 L1007,30 L1007,60 L1055,60 L1055,30 L1102,30 L1102,60 L1150,60"/>
+<!-- state -->
+<text class="n" x="20" y="105">state</text>
+<path class="bus hi" d="M200,90 L295,90 L295,120 L200,120 Z"/><text class="v" x="247" y="110" text-anchor="middle">L1_BIAS</text>
+<path class="bus" d="M295,90 L770,90 L770,120 L295,120 Z"/><text class="v" x="532" y="110" text-anchor="middle">L1_MAC</text>
+<path class="bus" d="M770,90 L960,90 L960,120 L770,120 Z"/><text class="v" x="865" y="110" text-anchor="middle">L1_MAC (end)</text>
+<path class="bus hi" d="M960,90 L1055,90 L1055,120 L960,120 Z"/><text class="v" x="1007" y="110" text-anchor="middle">L1_STORE</text>
+<path class="bus hi" d="M1055,90 L1150,90 L1150,120 L1055,120 Z"/><text class="v" x="1102" y="110" text-anchor="middle">L1_BIAS</text>
+<!-- address -->
+<text class="n" x="20" y="160">w_addr, px_addr</text>
+<path class="bus" d="M200,145 L295,145 L295,175 L200,175 Z"/><text class="v" x="247" y="165" text-anchor="middle">0</text>
+<path class="bus" d="M295,145 L390,145 L390,175 L295,175 Z"/><text class="v" x="342" y="165" text-anchor="middle">1</text>
+<path class="bus" d="M390,145 L485,145 L485,175 L390,175 Z"/><text class="v" x="437" y="165" text-anchor="middle">2</text>
+<path class="bus" d="M485,145 L770,145 L770,175 L485,175 Z"/><text class="v" x="627" y="165" text-anchor="middle">…</text>
+<path class="bus" d="M770,145 L865,145 L865,175 L770,175 Z"/><text class="v" x="817" y="165" text-anchor="middle">783</text>
+<path class="bus" d="M865,145 L960,145 L960,175 L865,175 Z"/><text class="v" x="912" y="165" text-anchor="middle">783 (hold)</text>
+<!-- data -->
+<text class="n" x="20" y="215">ROM data</text>
+<text class="s" x="20" y="233">(1 clock later)</text>
+<path class="bus" d="M200,200 L295,200 L295,230 L200,230 Z"/><text class="v" x="247" y="220" text-anchor="middle">bias</text>
+<path class="bus am" d="M295,200 L390,200 L390,230 L295,230 Z"/><text class="v" x="342" y="220" text-anchor="middle">w0, p0</text>
+<path class="bus am" d="M390,200 L485,200 L485,230 L390,230 Z"/><text class="v" x="437" y="220" text-anchor="middle">w1, p1</text>
+<path class="bus am" d="M485,200 L865,200 L865,230 L485,230 Z"/><text class="v" x="675" y="220" text-anchor="middle">…</text>
+<path class="bus am" d="M865,200 L960,200 L960,230 L865,230 Z"/><text class="v" x="912" y="220" text-anchor="middle">w783, p783</text>
+<!-- load_bias -->
+<text class="n" x="20" y="268">load_bias</text>
+<path class="sig" d="M200,280 L200,255 L295,255 L295,280 L1055,280 L1055,255 L1150,255"/>
+<!-- acc_en -->
+<text class="n" x="20" y="318">acc_en</text>
+<text class="s" x="20" y="336">(= data_valid_d)</text>
+<path class="sig" d="M200,330 L295,330 L295,305 L960,305 L960,330 L1150,330"/>
+<!-- acc -->
+<text class="n" x="20" y="370">acc</text>
+<path class="bus" d="M295,355 L390,355 L390,385 L295,385 Z"/><text class="v" x="342" y="375" text-anchor="middle">bias</text>
+<path class="bus" d="M390,355 L485,355 L485,385 L390,385 Z"/><text class="v" x="437" y="375" text-anchor="middle">+w0·p0</text>
+<path class="bus" d="M485,355 L960,355 L960,385 L485,385 Z"/><text class="v" x="722" y="375" text-anchor="middle">…</text>
+<path class="bus hi" d="M960,355 L1055,355 L1055,385 L960,385 Z"/><text class="v" x="1007" y="375" text-anchor="middle">final</text>
+<text class="s" x="200" y="415">The address is sent in one clock; the block RAM gives the data in the next clock.</text><text class="s" x="200" y="437">So acc_en is the request delayed by one clock (data_valid_d), and L1_MAC has one extra "drain" clock at the end.</text>
+</svg>
