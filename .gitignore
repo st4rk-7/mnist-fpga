@@ -22,3 +22,10 @@ data/*.npz
 data/mnist.npz
 # Starter archive
 *.zip
+# Local tool files (never commit: license, installer, signing key, Vivado leftovers)
+*.lic
+*_Lin64.bin
+AMD-signing-key.asc
+clockInfo.txt
+TRACE_LOG_FILE_IS_UNDEFINED
+.impeccable/
