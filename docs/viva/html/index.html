@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNIST Viva Guides</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE work: study notes for a viva, calm and exact
+   IDEA a technical bulletin per role: the spoken answer first, then ruled sections
+   PICTURE the role's five key figures in a ruled column beside the spoken answer
+   COLOUR white, ink #14161a, deep teal #0b5d63; night #0d1416
+   TYPE Libre Caslon Text titles, Inter text
+   LAYOUT title, role switcher, two-thirds answer + one-third figures; one reading column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#555b63,#9fb0b5);--teal:light-dark(#0b5d63,#5ec4cb);--tint:light-dark(#eef5f5,#13232a);--rule:light-dark(#d9dde1,#26363c);--box:light-dark(#f7f9fa,#15242a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);margin:0 0 14px}
+.lede{font-size:18px;max-width:62ch;margin:0;color:var(--ink)}
+.lede b{color:var(--teal)}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:stretch}
+.fig{position:relative;min-height:340px;background:var(--box);border:1px solid var(--rule);border-radius:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:14px;color:var(--mute);margin:10px 0 0}
+.figs{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.figs div{padding:12px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.figs b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute);text-align:right}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1180px;margin:0 auto;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:4px}
+nav a:hover,nav a:focus-visible{background:var(--tint);color:var(--teal);outline:none}
+article{max-width:820px;margin:0 auto}
+article h2{font-size:clamp(26px,3.4vw,34px);margin:56px 0 14px;padding-top:18px;border-top:2px solid var(--ink)}
+article h3{font-size:22px;margin:32px 0 10px}
+article h4{font-size:17px;margin:24px 0 8px}
+article p,article li{max-width:70ch}
+article blockquote{margin:16px 0;padding:16px 20px;background:var(--tint);border-radius:6px;font-size:17px}
+article blockquote p{margin:0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--box);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.katex{font-size:1.08em}
+article strong{font-weight:700}
+.copy{font:600 14px Inter,sans-serif;color:var(--teal);background:none;border:1px solid var(--rule);border-radius:4px;padding:8px 12px;min-height:40px;cursor:pointer}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}body{font-size:16px}}
+
+.roles{position:static;border:0;background:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.roles a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:8px 12px}
+.roles a[aria-current]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.roles a:hover{border-color:var(--teal)}
+.say{font-size:18px;max-width:64ch;margin:0;padding:18px 22px;background:var(--tint);border-radius:6px}
+.say b{color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}
+.card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:20px}
+.card:hover{border-color:var(--teal)}
+.card h2{font-size:26px;margin:0 0 6px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.lede a,article a{color:var(--teal)}
+</style></head><body>
+<header class="band"><div class="wrap">
+<nav class="roles" aria-label="Role guides"><a href="index.html" aria-current="page">All guides</a><a href="python.html">Python and testing</a><a href="control.html">Control and memories</a><a href="compute.html">Compute</a><a href="board.html">Board and display</a></nav>
+<h1>MNIST accelerator: viva guides</h1>
+<p class="lede">One guide per team member. Read your own first, then the others: the examiner can ask anyone about any block. The whole design, start to end, is in the <a href="study_guide.html">full study guide</a>.</p>
+<div class="cards"><a class="card" href="python.html"><h2>Python and testing</h2><p>96.80 % · 8-bit accuracy (float 96.77 %)</p></a><a class="card" href="control.html"><h2>Control and memories</h2><p>8 · FSM states, Moore</p></a><a class="card" href="compute.html"><h2>Compute</h2><p>1 DSP48 · whole MAC</p></a><a class="card" href="board.html"><h2>Board and display</h2><p>10 ms · debounce, 10⁶ clocks</p></a></div>
+</div></header>
+<main class="band"><article>
+<h2 id="numbers">Numbers everyone must know</h2>
+<div class="scroll"><table><tbody>
+<tr><td>Network</td><td>784 → 32 → 10</td></tr>
+<tr><td>Formats</td><td>pixel uint7 (0–127), weight int8, bias int16, accumulator int24</td></tr>
+<tr><td>Accuracy</td><td>96.77 % float, <b>96.80 %</b> 8-bit</td></tr>
+<tr><td>Speed</td><td><b>25,494 cycles = 255 µs</b> per digit at 100 MHz</td></tr>
+<tr><td>Timing</td><td>slack <b>+0.708 ns</b> at 100 MHz</td></tr>
+<tr><td>Resources</td><td>603 LUTs, 554 FFs, 13.5 BRAM, <b>1 DSP</b></td></tr>
+<tr><td>Test result</td><td>15/16 correct; image 5 → 6, same as Python, bit for bit</td></tr>
+</tbody></table></div>
+<h2 id="how">How each guide is organised</h2>
+<ol><li>Your 60-second answer</li><li>Your files</li><li>Code → hardware</li><li>The maths, step by step</li><li>Testing</li><li>Problems and fixes</li><li>Questions with answers</li><li>Whole-design questions</li><li>Numbers card</li></ol>
+</article></main>
+</body></html>

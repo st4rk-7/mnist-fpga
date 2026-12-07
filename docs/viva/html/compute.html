@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viva: Compute</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE work: study notes for a viva, calm and exact
+   IDEA a technical bulletin per role: the spoken answer first, then ruled sections
+   PICTURE the role's five key figures in a ruled column beside the spoken answer
+   COLOUR white, ink #14161a, deep teal #0b5d63; night #0d1416
+   TYPE Libre Caslon Text titles, Inter text
+   LAYOUT title, role switcher, two-thirds answer + one-third figures; one reading column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#555b63,#9fb0b5);--teal:light-dark(#0b5d63,#5ec4cb);--tint:light-dark(#eef5f5,#13232a);--rule:light-dark(#d9dde1,#26363c);--box:light-dark(#f7f9fa,#15242a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);margin:0 0 14px}
+.lede{font-size:18px;max-width:62ch;margin:0;color:var(--ink)}
+.lede b{color:var(--teal)}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:stretch}
+.fig{position:relative;min-height:340px;background:var(--box);border:1px solid var(--rule);border-radius:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:14px;color:var(--mute);margin:10px 0 0}
+.figs{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.figs div{padding:12px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.figs b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute);text-align:right}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1180px;margin:0 auto;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:4px}
+nav a:hover,nav a:focus-visible{background:var(--tint);color:var(--teal);outline:none}
+article{max-width:820px;margin:0 auto}
+article h2{font-size:clamp(26px,3.4vw,34px);margin:56px 0 14px;padding-top:18px;border-top:2px solid var(--ink)}
+article h3{font-size:22px;margin:32px 0 10px}
+article h4{font-size:17px;margin:24px 0 8px}
+article p,article li{max-width:70ch}
+article blockquote{margin:16px 0;padding:16px 20px;background:var(--tint);border-radius:6px;font-size:17px}
+article blockquote p{margin:0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--box);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.katex{font-size:1.08em}
+article strong{font-weight:700}
+.copy{font:600 14px Inter,sans-serif;color:var(--teal);background:none;border:1px solid var(--rule);border-radius:4px;padding:8px 12px;min-height:40px;cursor:pointer}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}body{font-size:16px}}
+
+.roles{position:static;border:0;background:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.roles a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:8px 12px}
+.roles a[aria-current]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.roles a:hover{border-color:var(--teal)}
+.say{font-size:18px;max-width:64ch;margin:0;padding:18px 22px;background:var(--tint);border-radius:6px}
+.say b{color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}
+.card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:20px}
+.card:hover{border-color:var(--teal)}
+.card h2{font-size:26px;margin:0 0 6px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.lede a,article a{color:var(--teal)}
+</style></head><body>
+<header class="band"><div class="wrap">
+<nav class="roles" aria-label="Role guides"><a href="index.html">All guides</a><a href="python.html">Python and testing</a><a href="control.html">Control and memories</a><a href="compute.html" aria-current="page">Compute</a><a href="board.html">Board and display</a></nav>
+<h1>Viva guide: Compute</h1>
+<div class="top">
+  <div><p class="figcap" style="margin:0 0 8px">Your 60-second answer. Say this first.</p><p class="say">I built the arithmetic. <code>mac.v</code> is a signed 8-bit by
+9-bit multiply-accumulate with a 24-bit accumulator. It can be loaded
+with a sign-extended 16-bit bias, and Vivado packs it into one DSP48
+slice. <code>relu_clip.v</code> is combinational: negative values become
+0, then it shifts right by 11 and saturates at 127.
+<code>argmax.v</code> keeps the largest of the 10 scores and its index,
+and on a tie it keeps the lower index. I also wrote the input mux that
+feeds pixels in layer 1 and hidden values in layer 2. All three blocks
+match the Python vectors.</p></div>
+  <div class="figs"><div><b>1 DSP48</b><span>whole MAC</span></div><div><b>17 bit</b><span>9 × 8 signed product</span></div><div><b>24 bit</b><span>signed accumulator</span></div><div><b>&gt;&gt; 11</b><span>ReLU, shift, clip at 127</span></div><div><b>+0.708 ns</b><span>slack; f_max ≈ 107 MHz</span></div></div>
+</div></div></header>
+<nav aria-label="Sections"><div class="scroll"><a href="#your-files">Your files</a><a href="#mac.v">mac.v</a><a href="#relu_clip.v">relu_clip.v</a><a href="#argmax.v">argmax.v</a><a href="#input-mux">Input mux</a><a href="#testing">Testing</a><a href="#problems-and-fixes">Problems and fixes</a><a href="#questions-with-answers">Questions with answers</a><a href="#whole-design-questions">Whole-design questions</a><a href="#your-numbers-card">Your numbers card</a></div></nav>
+<main class="band"><article>
+
+
+<h2 id="your-files">2. Your files</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Type</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mac.v</code></td>
+<td>sequential</td>
+<td><strong>1 DSP48E1</strong> (multiplier + adder + P register)</td>
+</tr>
+<tr class="even">
+<td><code>relu_clip.v</code></td>
+<td>combinational</td>
+<td>a few LUTs</td>
+</tr>
+<tr class="odd">
+<td><code>argmax.v</code></td>
+<td>sequential</td>
+<td>24-bit comparator (LUTs + carry chain) + 28 FFs</td>
+</tr>
+<tr class="even">
+<td>input mux (in <code>top.v</code>)</td>
+<td>combinational</td>
+<td>8 LUTs</td>
+</tr>
+<tr class="odd">
+<td><code>tb_mac.v</code>, <code>tb_relu_clip.v</code>,
+<code>tb_argmax.v</code></td>
+<td>testbenches</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="mac.v">3. <code>mac.v</code></h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode verilog"><code class="sourceCode verilog"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>* use_dsp <span class="op">=</span> <span class="st">&quot;yes&quot;</span> *<span class="op">)</span> <span class="kw">module</span> mac <span class="op">(</span>...<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">wire</span> <span class="dt">signed</span> <span class="op">[</span><span class="dv">16</span><span class="op">:</span><span class="dv">0</span><span class="op">]</span> product<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">assign</span> product <span class="op">=</span> <span class="dt">$signed</span><span class="op">({</span><span class="bn">1&#39;b0</span><span class="op">,</span> pixel<span class="op">})</span> * weight<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">always</span> <span class="op">@(</span><span class="kw">posedge</span> clk<span class="op">)</span> <span class="kw">begin</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="op">(!</span>rst_n<span class="op">)</span>          acc <span class="op">&lt;=</span> <span class="dv">24</span>&#39;sd0<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">else</span> <span class="kw">if</span> <span class="op">(</span>load_bias<span class="op">)</span>  acc <span class="op">&lt;=</span> <span class="op">{{</span><span class="dv">8</span><span class="op">{</span>bias<span class="op">[</span><span class="dv">15</span><span class="op">]}},</span> bias<span class="op">};</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">else</span> <span class="kw">if</span> <span class="op">(</span>acc_en<span class="op">)</span>     acc <span class="op">&lt;=</span> acc <span class="op">+</span> product<span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(* use_dsp = "yes" *)</code></td>
+<td>asks Vivado to use a DSP48 slice</td>
+</tr>
+<tr class="even">
+<td><code>{1'b0, pixel}</code></td>
+<td>wiring: a 0 is added as bit 8, so the value is 9-bit, 0…127</td>
+</tr>
+<tr class="odd">
+<td><code>$signed(...) * weight</code></td>
+<td>the DSP48's 25 × 18 signed multiplier (we use 9 × 8)</td>
+</tr>
+<tr class="even">
+<td><code>{{8{bias[15]}}, bias}</code></td>
+<td>wiring: bit 15 copied 8 times (sign extension)</td>
+</tr>
+<tr class="odd">
+<td><code>acc + product</code></td>
+<td>the DSP48's 48-bit adder (we use 24 bits)</td>
+</tr>
+<tr class="even">
+<td><code>if / else if</code> priority</td>
+<td>the DSP's input mux (OPMODE) and clock enable</td>
+</tr>
+<tr class="odd">
+<td><code>acc &lt;=</code></td>
+<td>the DSP48's P register</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-1b0-pixel">Why <code>{1'b0, pixel}</code>?</h3>
+<p>In Verilog, <strong>if any operand is unsigned, the whole expression
+is unsigned.</strong> <code>pixel</code> is unsigned, so
+<code>pixel * weight</code> would treat the weight −1
+(<code>8'hFF</code>) as +255.</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">unsigned: </span></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">255</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">25</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">500</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">wrong</span></span><span class="mclose">)</span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">signed: </span></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">100</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">correct</span></span><span class="mclose">)</span></span></span></span></span></p>
+<p>Adding a 0 on top makes the pixel a <strong>positive signed</strong>
+9-bit number, so the multiply is fully signed.</p>
+<h3 id="bit-widths">Bit widths</h3>
+<p><strong>What we're checking:</strong> the size of one product.</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord text"><span class="mord">max</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord">16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">129</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord">min</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">127</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">129</span></span></span></span></span></p>
+<p>A 9-bit by 8-bit signed product needs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">17</span></span></span></span> bits:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">product</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">535</span></span></span></span></span></p>
+<p>So <code>product[16:0]</code> is enough. In
+<code>acc + product</code>, both are signed, so the product is
+sign-extended to 24 bits automatically.</p>
+<h3 id="sign-extension-of-the-bias">Sign extension of the bias</h3>
+<p>Bias −26 in 16 bits is <code>FFE6</code>. The 24-bit version must
+still mean −26:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6111em;"></span><span class="mord text"><span class="mord texttt">FF</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord texttt">FFE6</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">26</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">correct: bit 15 copied up</span></span><span class="mclose">)</span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6111em;"></span><span class="mord text"><span class="mord texttt">00</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord texttt">FFE6</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">510</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">wrong: zero-filled</span></span><span class="mclose">)</span></span></span></span></span></p>
+<h3 id="why-a-synchronous-reset">Why a synchronous reset?</h3>
+<p>The DSP48's internal registers only have a
+<strong>synchronous</strong> reset. With
+<code>always @(posedge clk or negedge rst_n)</code>, Vivado cannot put
+the accumulator inside the DSP. It would build 24 FFs plus a 24-bit
+adder in LUTs instead, which is slower and bigger.</p>
+<h3 id="bit-accumulator-is-it-enough">24-bit accumulator: is it
+enough?</h3>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">23</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">388</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">608</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord text"><span class="mord">acc</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">388</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">607</span></span></span></span></span></p>
+<ul>
+<li>Measured peak on 10,000 images: <strong>306,102</strong>.</li>
+<li>Worst case for any image, from the real weights:
+<strong>±821,550</strong>, which is about 10× below the limit.</li>
+<li>With no knowledge of the weights, the bound would be <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">784</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">129</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">12</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">645</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">136</span></span></span></span>, which
+needs 25 bits. We use 24 because we <strong>checked the real
+weights</strong>.</li>
+</ul>
+
+<h2 id="relu_clip.v">4. <code>relu_clip.v</code></h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode verilog"><code class="sourceCode verilog"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">assign</span> shifted <span class="op">=</span> acc <span class="op">&gt;&gt;&gt;</span> <span class="dv">11</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">always</span> <span class="op">@(</span>*<span class="op">)</span> <span class="kw">begin</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span>      <span class="op">(</span>acc <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span>               out <span class="op">=</span> <span class="bn">8&#39;d0</span><span class="op">;</span>       <span class="co">// ReLU</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">else</span> <span class="kw">if</span> <span class="op">(</span>shifted <span class="op">&gt;</span> <span class="dv">24</span>&#39;sd127<span class="op">)</span>    out <span class="op">=</span> <span class="bn">8&#39;d127</span><span class="op">;</span>     <span class="co">// clip</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">else</span>                            out <span class="op">=</span> shifted<span class="op">[</span><span class="dv">7</span><span class="op">:</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>acc &gt;&gt;&gt; 11</code></td>
+<td><strong>no gates</strong>: it selects bits 23…11 (wiring)</td>
+</tr>
+<tr class="even">
+<td><code>acc &lt; 0</code></td>
+<td><strong>one wire</strong>: the sign bit <code>acc[23]</code></td>
+</tr>
+<tr class="odd">
+<td><code>shifted &gt; 127</code></td>
+<td>OR of bits 23…18 of <code>acc</code> (positive values only), a few
+LUTs</td>
+</tr>
+<tr class="even">
+<td>the <code>if/else</code></td>
+<td>3-way mux in LUTs</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Combinational rules:</strong> <code>always @(*)</code>,
+blocking <code>=</code>, and <code>out</code> assigned on every path, so
+no latch.</p>
+<p><strong><code>&gt;&gt;</code> vs <code>&gt;&gt;&gt;</code>:</strong>
+<code>&gt;&gt;&gt;</code> copies the sign bit into the top (arithmetic
+shift); <code>&gt;&gt;</code> fills with 0 (logical shift). Negative
+values become 0 before the shift is used, so both give the same output
+here. <code>&gt;&gt;&gt;</code> is still the correct operator for a
+signed value.</p>
+<h3 id="worked-examples">Worked examples</h3>
+<p><strong>Case A, normal:</strong> acc = 100,000</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2048</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">100</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">⌋</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">48</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord text"><span class="mord">out</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">48</span></span></span></span></span></p>
+<p><strong>Case B, clip:</strong> acc = 300,000</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2048</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">300</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">⌋</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">146</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord text"><span class="mord">out</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span></span></span></span></span></p>
+<p><strong>Case C, ReLU:</strong> acc = −5,000 is negative, so
+<strong>out = 0</strong>.</p>
+<p><strong>Case D, the TEAM.md hand example:</strong> acc = 3,135</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2048</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3135</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">⌋</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord text"><span class="mord">out</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></p>
+
+<h2 id="argmax.v">5. <code>argmax.v</code></h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode verilog"><code class="sourceCode verilog"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">always</span> <span class="op">@(</span><span class="kw">posedge</span> clk <span class="dt">or</span> <span class="kw">negedge</span> rst_n<span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> <span class="op">(!</span>rst_n<span class="op">)</span> <span class="kw">begin</span> max_idx <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">;</span> max_score <span class="op">&lt;=</span> <span class="dv">24</span>&#39;sh800000<span class="op">;</span> <span class="kw">end</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">else</span> <span class="kw">if</span> <span class="op">(</span>valid<span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="op">(</span>out_idx <span class="op">==</span> <span class="bn">4&#39;d0</span> <span class="op">||</span> score <span class="op">&gt;</span> max_score<span class="op">)</span> <span class="kw">begin</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        max_score <span class="op">&lt;=</span> score<span class="op">;</span>  max_idx <span class="op">&lt;=</span> out_idx<span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span></code></pre></div>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>score &gt; max_score</code> (both <code>signed</code>)</td>
+<td>24-bit signed comparator: LUTs + carry chain</td>
+</tr>
+<tr class="even">
+<td><code>out_idx == 0</code></td>
+<td>1 LUT</td>
+</tr>
+<tr class="odd">
+<td><code>max_score</code>, <code>max_idx</code></td>
+<td>24 + 4 FFs with clock enable</td>
+</tr>
+<tr class="even">
+<td><code>24'sh800000</code></td>
+<td>the most negative 24-bit value, −8,388,608</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Tie rule:</strong> strict <code>&gt;</code> keeps the
+<strong>lower</strong> index. <code>np.argmax</code> also returns the
+first maximum, so Python and Verilog agree.</li>
+<li><strong><code>out_idx == 0</code> forces the first score
+in.</strong> This restarts the search for each new image without a
+separate clear signal.</li>
+<li><code>valid</code> = <code>score_valid</code> from the controller,
+high for one clock in ARGMAX, with <code>out_idx = m</code>.</li>
+</ul>
+<p><strong>What if <code>score</code> were unsigned?</strong> A negative
+score such as −500 would look like a huge positive number (about 16.7
+M), and argmax would pick it.</p>
+
+<h2 id="input-mux">6. Input mux</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode verilog"><code class="sourceCode verilog"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">assign</span> mac_pixel <span class="op">=</span> layer <span class="op">?</span> hidden_rd <span class="op">:</span> image_px<span class="op">;</span></span></code></pre></div>
+<ul>
+<li>8-bit 2:1 multiplexer, 8 LUTs.</li>
+<li>Both inputs are 0…127, so one MAC serves both layers with no
+change.</li>
+<li>This mux sits on the <strong>critical path</strong>: image BRAM
+output → mux LUT → DSP A input = 5.49 ns of data delay. Slack is +0.708
+ns.</li>
+</ul>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10</span><span class="mspace"> </span><span class="mord text"><span class="mord">ns</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.708</span><span class="mspace"> </span><span class="mord text"><span class="mord">ns</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9.292</span><span class="mspace"> </span><span class="mord text"><span class="mord">ns</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">107.6</span><span class="mspace"> </span><span class="mord text"><span class="mord">MHz</span></span></span></span></span></span></p>
+<p><strong>To go faster:</strong> register the mux output, or use the
+DSP's A/B input registers. That adds one pipeline stage, so
+<code>acc_en</code> needs one more clock of delay.</p>
+
+<h2 id="testing">7. Testing</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Testbench</th>
+<th>Vectors</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tb_mac</code></td>
+<td><code>data/mac_vectors.csv</code>, <code>mac_784_example.csv</code>
+(from <code>block_vectors.py</code>)</td>
+<td>bias load, signed products, a full 784-term sum, extreme values
+(bias −32,768 with 127 × 127; bias 32,767 with −127 × 127)</td>
+</tr>
+<tr class="even">
+<td><code>tb_relu_clip</code></td>
+<td><code>relu_vectors.csv</code></td>
+<td>−5000 → 0, −1 → 0, 0 → 0, 2047 → 0, 2048 → 1, 100,000 → 48, 300,000
+→ 127</td>
+</tr>
+<tr class="odd">
+<td><code>tb_argmax</code></td>
+<td><code>argmax_vectors.csv</code></td>
+<td>normal maximum (→ 1), all-negative scores (→ 4), a 3-way tie 5,5,5
+(→ 0, the lower index)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Script: <code>./run_compute_tests.sh</code>. Each prints PASS or FAIL
+by itself.</p>
+<p>The clip starts exactly here (good to know, not in the vectors):</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2048</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">127</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">095</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">126</span></span></span></span></span></p>
+
+<h2 id="problems-and-fixes">8. Problems and fixes</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negative weights gave huge results</td>
+<td>unsigned pixel made the multiply unsigned</td>
+<td><code>$signed({1'b0, pixel})</code></td>
+</tr>
+<tr class="even">
+<td>Negative biases wrong</td>
+<td>zero-fill 16 → 24</td>
+<td><code>{{8{bias[15]}}, bias}</code></td>
+</tr>
+<tr class="odd">
+<td>MAC built in LUTs, no DSP</td>
+<td>asynchronous reset</td>
+<td>synchronous reset + <code>use_dsp</code></td>
+</tr>
+<tr class="even">
+<td>Argmax kept the old image's maximum</td>
+<td>no restart between images</td>
+<td><code>out_idx == 0</code> always loads</td>
+</tr>
+<tr class="odd">
+<td>Tie picked the higher index</td>
+<td><code>&gt;=</code> used</td>
+<td>strict <code>&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="questions-with-answers">9. Questions with answers</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>What is a DSP48?</td>
+<td>A hard block in the FPGA: 25 × 18 multiplier, 48-bit adder,
+registers.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Why one DSP only?</td>
+<td>One MAC per clock, used 99.7 % of the time; it meets the speed goal
+with minimum resources.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Why <code>{1'b0, pixel}</code>?</td>
+<td>It makes the multiply signed; otherwise negative weights are read as
+large positives.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Why a 17-bit product?</td>
+<td>Signed 9 bit × 8 bit = 17 bits; the range ±16,129 fits.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Why 24-bit acc?</td>
+<td>The real worst case is ±821,550, far inside ±8.39 M.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Why sign-extend the bias?</td>
+<td>So a negative 16-bit bias stays negative in 24 bits.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Why sync reset in the MAC?</td>
+<td>DSP48 registers support only synchronous reset.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>What hardware is <code>&gt;&gt;&gt; 11</code>?</td>
+<td>None: wiring.</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>How is <code>acc &lt; 0</code> built?</td>
+<td>It is just the sign bit <code>acc[23]</code>.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Why clip at 127?</td>
+<td>The hidden value goes back into the same 0–127 MAC input as a
+pixel.</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Is <code>relu_clip</code> sequential?</td>
+<td>No, combinational. The result is written to <code>hidden_buf</code>
+in L1_STORE.</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Why <code>&gt;</code> not <code>&gt;=</code>?</td>
+<td>Lower index on a tie, the same as <code>np.argmax</code>.</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Why reset <code>max_score</code> to <code>24'sh800000</code>?</td>
+<td>It is the smallest 24-bit value, so any score beats it.</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><code>load_bias</code> and <code>acc_en</code> both 1?</td>
+<td><code>load_bias</code> wins (if/else priority). The controller never
+sets both.</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>How would you make 8 MACs?</td>
+<td>8 copies of <code>mac</code> + <code>relu_clip</code>, a 64-bit-wide
+weight ROM, 8 neurons at once ≈ 32 µs.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="whole-design-questions">10. Whole-design questions</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Why delay <code>acc_en</code>?</td>
+<td>BRAM latency is 1 clock (<code>data_valid_d</code>).</td>
+</tr>
+<tr class="even">
+<td>Cycles per digit?</td>
+<td>25,494 = 32 × 786 + 10 × 34 + 2.</td>
+</tr>
+<tr class="odd">
+<td>Why are scores scaled but argmax unchanged?</td>
+<td>All scores × <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">o</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>; the order is
+kept.</td>
+</tr>
+<tr class="even">
+<td>What does <code>$readmemh</code> do?</td>
+<td>Fills BRAM in the bitstream.</td>
+</tr>
+<tr class="odd">
+<td>How is the board result shown?</td>
+<td>7-seg <code>07-t7-P7</code>, VGA border green/red, LED1 =
+correct.</td>
+</tr>
+<tr class="even">
+<td>Why 2 FFs on the button?</td>
+<td>Metastability: the input is asynchronous to <code>clk</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="your-numbers-card">11. Your numbers card</h2>
+<p>9 × 8 → 17-bit product, ±16,129 max product, 24-bit acc (±8,388,608),
+worst case ±821,550, peak 306,102, <code>&gt;&gt; 11</code> = ÷ 2048,
+clip 127 at acc ≥ 260,096, 1 DSP48E1, slack +0.708 ns, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> ≈ 107 MHz.</p>
+
+</article></main>
+<footer class="band"><div class="wrap">Source: <code>docs/viva/VIVA_COMPUTE.md</code>. Numbers checked against <code>rtl/</code>, <code>python/</code>, <code>data/</code> and the report.</div></footer>
+<script>
+{
+  for (const pre of document.querySelectorAll('article pre')) {
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', () => { navigator.clipboard.writeText(pre.textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); }, () => {}); });
+    pre.before(b);
+  }
+}
+</script>
+</body></html>
