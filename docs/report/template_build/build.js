@@ -466,9 +466,9 @@ add(intro('This chapter lists the part each member owned.'));
 add(P('Each member owned one part, wrote its testbench, and merged it into `main` only after the testbench passed. Each person worked on a Git branch named after their part (`python`, `control`, `compute`, `board`). Everyone can explain the whole design for the individual viva; we held a short walkthrough every week.'));
 add(table('Team contributions', ['Member', 'Registration no.', 'Part', 'Main work'], [
   ['Sajath M.S.M.', 'EG/2023/5852', 'Python and testing', 'training, 8-bit conversion and scale search, golden model, .hex export, test vectors, accuracy check, drawing program'],
-  ['Nikarsan P', 'EG/2023/5753', 'Controller and memories', '8-state FSM and counters, BRAM latency handling, all ROMs and the hidden buffer, memory testbenches, Git repository'],
+  ['Nikarsan P', 'EG/2023/5753', 'Board and display', 'constraints file, debounce, seven-segment driver, VGA screen, board wrapper, UART link, Vivado builds and programming'],
   ['Shewon S.S', 'EG/2023/5893', 'Compute', '`mac` (DSP48), `relu_clip`, `argmax`, input multiplexer, `top.v` integration, full-core testbench'],
-  ['Ilmam I.M', 'EG/2023/5646', 'Board and display', 'constraints file, debounce, seven-segment driver, VGA screen, board wrapper, UART link, Vivado builds and programming']
+  ['Ilmam I.M', 'EG/2023/5646', 'Controller and memories', '8-state FSM and counters, BRAM latency handling, all ROMs and the hidden buffer, memory testbenches, Git repository']
 ], [1.8, 1.8, 2, 4.4]));
 
 // ---------- 10 Conclusion ----------
