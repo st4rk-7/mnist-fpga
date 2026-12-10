@@ -1,0 +1,11 @@
+EC5202 Digital System Design with HDL - Group 15
+Handwritten Digit Recognition Accelerator on an FPGA
+
+Demonstration video (4 min 12 s):
+https://drive.google.com/file/d/1K04hb_U0kSlAApDlWNxUIVNndxWumCGz/view?usp=sharing
+
+Members:
+Sajath M.S.M.   EG/2023/5852
+Nikarsan S      EG/2023/5753
+Shewon S.S      EG/2023/5893
+Ilmam I.M       EG/2023/5646
