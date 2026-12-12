@@ -1,3 +1,5 @@
+> **Start here:** the short, clear guides are in `docs/viva/clear/` (one HTML + PDF per member: Sajath_Python, Ilmam_Controller, Shewon_Compute, Nikarsan_Board). They map each lecture topic to your own code. The longer guides below are for extra detail.
+
 # Viva guides: one per team member
 
 Each person reads **their own guide first**, then `docs/VIVA_STUDY_GUIDE.md` (the whole design).
