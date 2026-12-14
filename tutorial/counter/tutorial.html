@@ -33,13 +33,13 @@ figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
 .vid { display: flex; gap: 12pt; align-items: center; }
 </style></head><body>
 <h1>Using the Nexys A7 FPGA board: a debounced button counter</h1>
-<p class="sub">A step-by-step tutorial: press a button to count 0 → F on the 7-segment display, and see on the real board why a button must be debounced. Built with the debounce module from our MNIST accelerator mini-project.</p>
+<p class="sub">A step-by-step tutorial: press a button to count 0 → F on the 7-segment display, and see on the real board why a button must be debounced. Built with the debounce module from my group's MNIST accelerator mini-project (Group 15).</p>
 <table class="meta">
 <tr><td>Course</td><td>EC5202 Digital System Design with HDL</td></tr>
 <tr><td>Board</td><td>Digilent Nexys A7-100T (AMD Artix-7 <code>xc7a100tcsg324-1</code>)</td></tr>
 <tr><td>Tools</td><td>AMD Vivado 2026.1 (any recent version works), Icarus Verilog for simulation</td></tr>
 <tr><td>Time</td><td>About 45 minutes</td></tr>
-<tr><td>Author</td><td>[your name and index number] · Group 15</td></tr>
+<tr><td>Author</td><td>[your name and index number]</td></tr>
 </table>
 <div class="note" style="background:#fde2dc"><b>Draft:</b> <code>btn_counter.v</code> is still the skeleton. Fill in its TODOs, run the testbench, then rebuild.</div>
 
@@ -48,11 +48,11 @@ figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
 <p>Switch <span class="k">SW0</span> lets you see the problem and the fix on the real board:</p>
 <table><tr><th>SW0</th><th>Path used</th><th>What you see for one press</th></tr>
 <tr><td><code>0</code> (down)</td><td>raw button edge</td><td>the count often jumps by 2, 3, 4 … because the button contacts <b>bounce</b></td></tr>
-<tr><td><code>1</code> (up)</td><td><code>debounce.v</code> from our mini-project</td><td>always exactly <b>+1</b></td></tr></table>
+<tr><td><code>1</code> (up)</td><td><code>debounce.v</code> from my group's mini-project</td><td>always exactly <b>+1</b></td></tr></table>
 <p>In our mini-project (an FPGA that recognises handwritten digits), the same <code>debounce.v</code> cleans the button that starts the accelerator. Without it, one press would start several runs.</p>
 <div class="shot"><b>Screenshot 1 &mdash; add yours here</b><br>Photo of the board after a few presses with SW0 up: the display shows <b>3</b> and LEDs LD1, LD0 are on.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot1.png</code>, then rebuild.</span></div>
 <p class="k">You need:</p>
-<ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado (the free edition supports the Artix-7 100T)</li><li>From our repository: <code>tutorial/counter/btn_counter.v</code>, <code>tb_btn_counter.v</code>, <code>btn_counter.xdc</code>, <code>build.tcl</code>, <code>program.tcl</code>, and <code>rtl/debounce.v</code></li></ul>
+<ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado (the free edition supports the Artix-7 100T)</li><li>From the group repository: <code>tutorial/counter/btn_counter.v</code>, <code>tb_btn_counter.v</code>, <code>btn_counter.xdc</code>, <code>build.tcl</code>, <code>program.tcl</code>, and <code>rtl/debounce.v</code></li></ul>
 
 <div class="keep"><h2><span class="n">1</span>Plan the design</h2>
 <p>Draw the blocks first: what comes in, what goes out, and what sits between. Everything runs on the board's 100 MHz clock.</p>
