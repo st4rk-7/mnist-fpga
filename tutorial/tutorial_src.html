@@ -1,0 +1,270 @@
+<!doctype html><html><head><meta charset="utf-8"><title>FPGA Usage Tutorial</title><style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt Inter; color: #7a8090; }
+  @bottom-left { content: "EC5202 · FPGA usage tutorial · Nexys A7-100T"; font: 8.5pt Inter; color: #7a8090; } }
+body { font: 10.2pt/1.5 Inter, sans-serif; color: #1d2027; }
+h1 { font: 700 22pt/1.15 "Inter Display", Inter; margin: 0 0 4pt; letter-spacing: -0.02em; }
+.sub { color: #5b6170; font-size: 11pt; margin: 0 0 14pt; }
+h2 { font: 700 14pt/1.25 "Inter Display", Inter; margin: 20pt 0 6pt; padding-top: 8pt; border-top: 1.5px solid #1d2027; break-after: avoid; }
+h2 .n { color: #d9472b; margin-right: 6pt; }
+h3 { font: 600 11pt Inter; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+code, pre { font-family: Hack, monospace; }
+code { font-size: 8.9pt; background: #f1f3f7; padding: 0.5pt 3pt; border-radius: 3pt; }
+pre { font-size: 8.3pt; line-height: 1.42; background: #f6f7fa; border: 1px solid #dde1e8; border-radius: 6pt; padding: 8pt 10pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+pre.long { break-inside: auto; }
+.keep { break-inside: avoid; }
+p.lead { break-after: avoid; }
+pre.out { background: #12151b; color: #d7dbe3; border: none; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+th { text-align: left; font-weight: 600; border-bottom: 1.5px solid #1d2027; padding: 4pt 6pt; }
+td { border-bottom: 1px solid #e3e6ec; padding: 3.5pt 6pt; vertical-align: top; }
+ol, ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
+.shot { border: 1.5px dashed #9aa1af; border-radius: 6pt; padding: 14pt 12pt; text-align: center; color: #5b6170; font-size: 9pt; margin: 6pt 0 10pt; break-inside: avoid; }
+.shot b { color: #1d2027; }
+.note { background: #fdf3ee; border-radius: 6pt; padding: 7pt 10pt; margin: 6pt 0 10pt; font-size: 9.4pt; break-inside: avoid; }
+.row { display: flex; gap: 14pt; align-items: center; }
+.meta td { border: none; padding: 1pt 8pt 1pt 0; } .meta td:first-child { color: #5b6170; width: 80pt; }
+.k { font-weight: 600; }
+figure.fig { margin: 6pt 0 12pt; break-inside: avoid; text-align: center; }
+figure.fig img { max-width: 100%; border: 1px solid #dde1e8; border-radius: 4pt; }
+figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
+.todo { display: block; margin-top: 4pt; color: #d9472b; }
+.vid { display: flex; gap: 12pt; align-items: center; }
+</style></head><body>
+
+<h1>Using the Nexys A7 FPGA board: from Verilog to a working display</h1>
+<p class="sub">A step-by-step tutorial: show the value of four switches as a hex digit (0–F) on the 7-segment display.</p>
+<table class="meta">
+<tr><td>Course</td><td>EC5202 Digital System Design with HDL</td></tr>
+<tr><td>Board</td><td>Digilent Nexys A7-100T (AMD Artix-7 <code>xc7a100tcsg324-1</code>)</td></tr>
+<tr><td>Tools</td><td>AMD Vivado 2026.1 (any recent version works), Icarus Verilog for simulation</td></tr>
+<tr><td>Time</td><td>About 30 minutes</td></tr>
+<tr><td>Author</td><td>[your name and index number]</td></tr>
+</table>
+
+<h2><span class="n">0</span>What you will build</h2>
+<p>When you flip slide switches <span class="k">SW3–SW0</span>, the rightmost 7-segment digit shows their binary value as one hex digit, and LEDs <span class="k">LD3–LD0</span> copy the switches. Example: switches <code>0101</code> show <span class="k">5</span>; <code>1010</code> shows <span class="k">A</span>.</p>
+<p>This is a small part of our mini-project, an MNIST digit-recognition accelerator. The accelerator shows its answer on the same 7-segment display. The flow you learn here is exactly the flow we used to put the full accelerator on the board (Section 9).</p>
+<!--SHOT 1-->
+<p class="k">You need:</p>
+<ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado installed (the free edition supports the Artix-7 100T)</li><li>The files in our repository's <code>tutorial/</code> folder: <code>sw_display.v</code>, <code>tb_sw_display.v</code>, <code>sw_display.xdc</code>, plus <code>build.tcl</code> and <code>program.tcl</code> for the shortcut in Section 9</li></ul>
+
+<div class="keep"><h2><span class="n">1</span>Plan the design</h2>
+<p>Before writing code, decide what goes <em>in</em>, what comes <em>out</em>, and what logic sits between them.</p>
+<svg viewBox="0 0 620 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3a3f4b"/></marker></defs>
+<rect x="10" y="80" width="110" height="50" rx="8" fill="#eef1f6" stroke="#3a3f4b"/><text x="65" y="101" text-anchor="middle" font-weight="600">Switches</text><text x="65" y="119" text-anchor="middle" fill="#5b6170">SW[3:0]</text>
+<rect x="210" y="20" width="250" height="170" rx="10" fill="#fff" stroke="#3a3f4b" stroke-dasharray="5 4"/><text x="335" y="40" text-anchor="middle" font-weight="600">sw_display (inside the FPGA)</text>
+<rect x="240" y="58" width="190" height="34" rx="6" fill="#fdeee9" stroke="#d9472b"/><text x="335" y="80" text-anchor="middle">hex → 7-segment decoder</text>
+<rect x="240" y="104" width="190" height="30" rx="6" fill="#eef1f6" stroke="#3a3f4b"/><text x="335" y="124" text-anchor="middle">wires (LED = SW)</text>
+<rect x="240" y="146" width="190" height="30" rx="6" fill="#eef1f6" stroke="#3a3f4b"/><text x="335" y="166" text-anchor="middle">constants (AN, DP)</text>
+<path d="M120,105 L180,105 L180,75 L238,75" fill="none" stroke="#3a3f4b" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M180,105 L180,119 L238,119" fill="none" stroke="#3a3f4b" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="500" y="58" width="110" height="34" rx="6" fill="#fdeee9" stroke="#d9472b"/><text x="555" y="80" text-anchor="middle">SEG[6:0]</text>
+<rect x="500" y="104" width="110" height="30" rx="6" fill="#eef1f6" stroke="#3a3f4b"/><text x="555" y="124" text-anchor="middle">LED[3:0]</text>
+<rect x="500" y="146" width="110" height="30" rx="6" fill="#eef1f6" stroke="#3a3f4b"/><text x="555" y="166" text-anchor="middle">AN[7:0], DP</text>
+<path d="M430,75 L498,75" stroke="#3a3f4b" stroke-width="1.6" marker-end="url(#ar)"/><path d="M430,119 L498,119" stroke="#3a3f4b" stroke-width="1.6" marker-end="url(#ar)"/><path d="M430,161 L498,161" stroke="#3a3f4b" stroke-width="1.6" marker-end="url(#ar)"/>
+</svg>
+</div>
+<div class="row"><div><svg viewBox="0 0 120 170" width="105" xmlns="http://www.w3.org/2000/svg" font-family="Inter" font-size="13" font-weight="600">
+<g fill="#d9472b"><rect x="28" y="10" width="64" height="12" rx="5"/><rect x="92" y="24" width="12" height="54" rx="5"/>
+<rect x="92" y="92" width="12" height="54" rx="5"/><rect x="28" y="148" width="64" height="12" rx="5"/>
+<rect x="16" y="92" width="12" height="54" rx="5"/><rect x="16" y="24" width="12" height="54" rx="5"/>
+<rect x="28" y="79" width="64" height="12" rx="5"/></g>
+<g fill="#ffffff" text-anchor="middle" dominant-baseline="central"><text x="60" y="16">a</text><text x="98" y="51">b</text>
+<text x="98" y="119">c</text><text x="60" y="154">d</text><text x="22" y="119">e</text><text x="22" y="51">f</text><text x="60" y="85">g</text></g></svg></div><div>
+<p>One 7-segment digit is 7 LEDs named <span class="k">a</span> to <span class="k">g</span> (the board calls them <code>CA</code>–<code>CG</code>). All 8 digits share the same 7 segment wires. A separate <span class="k">anode</span> line (<code>AN0</code>–<code>AN7</code>) chooses which digit is switched on.</p>
+<p class="k">Important: on this board, the segments and anodes are active-low. Writing <code>0</code> turns a segment or digit <em>on</em>. Writing <code>1</code> turns it off. Most first-time mistakes come from this.</p></div></div>
+
+<h2><span class="n">2</span>Write the HDL</h2>
+<p class="lead">The whole design is one combinational module: no clock, no registers. Create a file named <code>sw_display.v</code>:</p>
+<pre class="long">`timescale 1ns / 1ps
+
+// sw_display.v - Show the 4-bit switch value as one hex digit (0..F)
+// on the rightmost 7-segment display, and copy the switches to the LEDs.
+module sw_display (
+    input  wire [3:0] SW,     // slide switches SW3..SW0
+    output wire [3:0] LED,    // LEDs LD3..LD0
+    output reg  [6:0] SEG,    // segments {CG,CF,CE,CD,CC,CB,CA}, active-low
+    output wire       DP,     // decimal point, active-low
+    output wire [7:0] AN      // digit enables, active-low
+);
+
+    assign LED = SW;              // each LED follows its switch
+    assign AN  = 8&#x27;b1111_1110;    // turn on only the rightmost digit (AN0)
+    assign DP  = 1&#x27;b1;            // decimal point off
+
+    // Hex-to-7-segment decoder. A 0 lights a segment (active-low).
+    always @(*) begin
+        case (SW)
+            4&#x27;h0: SEG = 7&#x27;b1000000;
+            4&#x27;h1: SEG = 7&#x27;b1111001;
+            4&#x27;h2: SEG = 7&#x27;b0100100;
+            4&#x27;h3: SEG = 7&#x27;b0110000;
+            4&#x27;h4: SEG = 7&#x27;b0011001;
+            4&#x27;h5: SEG = 7&#x27;b0010010;
+            4&#x27;h6: SEG = 7&#x27;b0000010;
+            4&#x27;h7: SEG = 7&#x27;b1111000;
+            4&#x27;h8: SEG = 7&#x27;b0000000;
+            4&#x27;h9: SEG = 7&#x27;b0010000;
+            4&#x27;hA: SEG = 7&#x27;b0001000;
+            4&#x27;hB: SEG = 7&#x27;b0000011;
+            4&#x27;hC: SEG = 7&#x27;b1000110;
+            4&#x27;hD: SEG = 7&#x27;b0100001;
+            4&#x27;hE: SEG = 7&#x27;b0000110;
+            default: SEG = 7&#x27;b0001110;   // 4&#x27;hF
+        endcase
+    end
+
+endmodule
+</pre>
+<p class="k">How each part works, and what hardware it becomes:</p>
+<table><tr><th>Code</th><th>Meaning</th><th>Hardware</th></tr>
+<tr><td><code>assign LED = SW;</code></td><td>each LED copies its switch</td><td>plain wires</td></tr>
+<tr><td><code>assign AN = 8'b1111_1110;</code></td><td>only digit 0 enabled (active-low)</td><td>pins tied to constant 0/1</td></tr>
+<tr><td><code>always @(*)</code> + <code>case</code></td><td>picks a 7-bit pattern for each of the 16 switch values</td><td>look-up tables (LUTs): a 16-input-pattern decoder</td></tr>
+<tr><td><code>default:</code> branch</td><td>gives <code>SEG</code> a value on every path</td><td>prevents an unwanted latch</td></tr></table>
+
+<h2><span class="n">3</span>Simulate before you touch the board</h2>
+<p class="lead">Simulation finds mistakes in seconds. Finding them on the board takes minutes per build. The testbench <code>tb_sw_display.v</code> tries all 16 switch values. It checks each display pattern against the standard 7-segment table, which is written independently in the testbench, so it isn't just copying the design's own table. It prints <span class="k">PASS</span> or <span class="k">FAIL</span> by itself.</p>
+<pre>iverilog -g2005 -Wall -o sim tb_sw_display.v sw_display.v
+vvp sim</pre>
+<p class="lead">Our real result:</p>
+<pre class="out">ok   SW=0000 -&gt; shows 0  (SEG=1000000)
+ok   SW=0001 -&gt; shows 1  (SEG=1111001)
+ok   SW=0010 -&gt; shows 2  (SEG=0100100)
+ok   SW=0011 -&gt; shows 3  (SEG=0110000)
+ok   SW=0100 -&gt; shows 4  (SEG=0011001)
+ok   SW=0101 -&gt; shows 5  (SEG=0010010)
+ok   SW=0110 -&gt; shows 6  (SEG=0000010)
+ok   SW=0111 -&gt; shows 7  (SEG=1111000)
+ok   SW=1000 -&gt; shows 8  (SEG=0000000)
+ok   SW=1001 -&gt; shows 9  (SEG=0010000)
+ok   SW=1010 -&gt; shows a  (SEG=0001000)
+ok   SW=1011 -&gt; shows b  (SEG=0000011)
+ok   SW=1100 -&gt; shows c  (SEG=1000110)
+ok   SW=1101 -&gt; shows d  (SEG=0100001)
+ok   SW=1110 -&gt; shows e  (SEG=0000110)
+ok   SW=1111 -&gt; shows f  (SEG=0001110)
+tb_sw_display: PASS (16/16)</pre>
+<p>All 16 values pass, so the logic is correct. The rest of the tutorial only has to get it onto the board.</p>
+<figure class="fig"><img src="media/waveform.png"><figcaption>Figure 1. Simulation waveform of the testbench run (from <code>sw.vcd</code>). Every 10 ns the switches step to the next value. LED follows SW, SEG changes to the matching pattern, AN stays <code>11111110</code> (only digit 0 on).</figcaption></figure>
+<p>Reading the waveform: look at one column. At 50 ns, <code>SW = 5</code>, <code>SEG = 0010010</code>. The 0 bits are segments a, c, d, f, g, which make a <b>5</b>. To see the waves yourself, add <code>$dumpfile("sw.vcd"); $dumpvars(0, tb_sw_display);</code> to the testbench and open the file in GTKWave.</p>
+<figure class="fig"><img src="media/sim_frames.png"><figcaption>Figure 2. The same simulation drawn as the board (frames from the simulation video in Section 8). The segments are drawn straight from the simulated <code>SEG</code> output, so this is what the real board must show.</figcaption></figure>
+
+<h2><span class="n">4</span>Create the Vivado project</h2>
+<ol>
+<li>Open Vivado → <span class="k">Create Project</span> → <span class="k">Next</span>. Name it <code>sw_display</code>. Choose a folder <span class="k">with no spaces in its path</span>.</li>
+<li>Project type: <span class="k">RTL Project</span>. Leave “Do not specify sources at this time” unticked.</li>
+<li><span class="k">Add Sources</span> → <span class="k">Add Files</span> → <code>sw_display.v</code>. Set <span class="k">Target language</span> to Verilog.</li>
+<li><span class="k">Add Constraints</span> → <span class="k">Add Files</span> → <code>sw_display.xdc</code> (you'll write it in Section 5).</li>
+<li><span class="k">Default Part</span> → search <code>xc7a100tcsg324-1</code> and select it. This is the exact chip on the Nexys A7-100T. The wrong part means the bitstream will not load.</li>
+<li><span class="k">Finish</span>. In the <span class="k">Sources</span> panel, <code>sw_display</code> should appear in bold, which marks it as the top module.</li>
+</ol>
+<!--SHOT 2-->
+
+<h2><span class="n">5</span>Assign the I/O pins (the .xdc file)</h2>
+<p>The FPGA has hundreds of pins. The constraints file tells Vivado which physical pin each Verilog port connects to. Don't guess pin names. Digilent publishes a master file, <code>Nexys-A7-100T-Master.xdc</code>, with every pin of the board already written out.</p>
+<ol>
+<li>Copy the lines you need from the master file into <code>sw_display.xdc</code>.</li>
+<li>Remove the <code>#</code> at the start of each line you use.</li>
+<li>Make the name inside <code>get_ports { }</code> match your Verilog port <span class="k">exactly</span>, including capital letters and brackets (<code>SW[0]</code>, <code>SEG[3]</code>, …).</li>
+</ol>
+<p class="lead">The first lines of our file:</p>
+<pre>## sw_display.xdc - pin assignments for the Nexys A7-100T.
+## Copied from the Digilent master file; only the pins this design uses.
+## Switches
+set_property -dict { PACKAGE_PIN J15 IOSTANDARD LVCMOS33 } [get_ports { SW[0] }];
+set_property -dict { PACKAGE_PIN L16 IOSTANDARD LVCMOS33 } [get_ports { SW[1] }];
+set_property -dict { PACKAGE_PIN M13 IOSTANDARD LVCMOS33 } [get_ports { SW[2] }];
+set_property -dict { PACKAGE_PIN R15 IOSTANDARD LVCMOS33 } [get_ports { SW[3] }];</pre>
+<p class="lead"><code>PACKAGE_PIN</code> is the physical pin. <code>IOSTANDARD LVCMOS33</code> means 3.3 V logic, which is what every switch, LED and display line on this board uses. We also added two lines that tell Vivado the board's configuration voltage. Without them, the design-rule check reports a warning:</p>
+<pre>set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]</pre>
+<div class="keep"><p class="k">Complete pin map of this design, as placed by Vivado (from its I/O report):</p>
+<table><tr><th>Port</th><th>FPGA pin</th><th>Board part</th><th>Active level</th></tr>
+<tr><td><code>SW[0]</code></td><td><code>J15</code></td><td>Slide switch SW0</td><td>up = 1</td></tr>
+<tr><td><code>SW[1]</code></td><td><code>L16</code></td><td>Slide switch SW1</td><td>up = 1</td></tr>
+<tr><td><code>SW[2]</code></td><td><code>M13</code></td><td>Slide switch SW2</td><td>up = 1</td></tr>
+<tr><td><code>SW[3]</code></td><td><code>R15</code></td><td>Slide switch SW3</td><td>up = 1</td></tr>
+<tr><td><code>LED[0]</code></td><td><code>H17</code></td><td>LED LD0</td><td>1 = on</td></tr>
+<tr><td><code>LED[1]</code></td><td><code>K15</code></td><td>LED LD1</td><td>1 = on</td></tr>
+<tr><td><code>LED[2]</code></td><td><code>J13</code></td><td>LED LD2</td><td>1 = on</td></tr>
+<tr><td><code>LED[3]</code></td><td><code>N14</code></td><td>LED LD3</td><td>1 = on</td></tr>
+<tr><td><code>SEG[0]</code></td><td><code>T10</code></td><td>Segment CA</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[1]</code></td><td><code>R10</code></td><td>Segment CB</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[2]</code></td><td><code>K16</code></td><td>Segment CC</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[3]</code></td><td><code>K13</code></td><td>Segment CD</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[4]</code></td><td><code>P15</code></td><td>Segment CE</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[5]</code></td><td><code>T11</code></td><td>Segment CF</td><td>0 = lit</td></tr>
+<tr><td><code>SEG[6]</code></td><td><code>L18</code></td><td>Segment CG</td><td>0 = lit</td></tr>
+<tr><td><code>DP</code></td><td><code>H15</code></td><td>Decimal point</td><td>0 = lit</td></tr>
+<tr><td><code>AN[0]</code></td><td><code>J17</code></td><td>Rightmost digit enable</td><td>0 = on</td></tr>
+<tr><td><code>AN[1]…AN[7]</code></td><td><code>J18, T9, J14, P14, T14, K2, U13</code></td><td>Other 7 digit enables</td><td>held at 1 (off)</td></tr></table></div>
+
+<h2><span class="n">6</span>Synthesize, implement, and generate the bitstream</h2>
+<p>In the <span class="k">Flow Navigator</span> (left side), click <span class="k">Generate Bitstream</span>. Vivado runs all three stages in order. Click <span class="k">Yes</span> when it asks to run synthesis and implementation first.</p>
+<table><tr><th>Stage</th><th>What it does</th></tr>
+<tr><td>Synthesis</td><td>turns Verilog into FPGA building blocks (LUTs, flip-flops)</td></tr>
+<tr><td>Implementation</td><td>places those blocks on the chip and routes the wires between them and the pins</td></tr>
+<tr><td>Generate Bitstream</td><td>writes <code>sw_display.bit</code>, the file that configures the FPGA</td></tr></table>
+<p>Our design took about 1.5 minutes to build on a laptop. Check these three results before moving on:</p>
+<table><tr><th>Check</th><th>Where</th><th>Our result</th></tr>
+<tr><td>No errors</td><td>Messages tab</td><td>0 errors</td></tr>
+<tr><td>Design-rule check (DRC)</td><td>Reports → Report DRC</td><td>0 violations</td></tr>
+<tr><td>Resources used</td><td>Reports → Report Utilization</td><td>4 LUTs of 63,400 · 24 I/O pins of 210 · 0 flip-flops</td></tr></table>
+<p class="lead">Excerpts from our real reports (<code>tutorial/out/</code>, Vivado 2026.1, 4 Dec 2026):</p>
+<pre class="out">utilization.rpt  (Design State: Routed, Device: xc7a100tcsg324-1)
+| Slice LUTs              |    4 |     0 |          0 |     63400 | &lt;0.01 |
+| Slice Registers         |    0 |     0 |          0 |    126800 |  0.00 |
+| Bonded IOB              |   24 |    24 |          0 |       210 | 11.43 |
+
+drc.rpt
+             Checks found: 0</pre>
+<p>Why only 4 LUTs and no flip-flops? The design has no clock, so it has no registers. Each segment is a function of only the 4 switch bits. An Artix-7 LUT6 has two outputs, so it can hold two such functions that share their inputs. The 7 segments therefore fit in 4 LUTs. <code>LED = SW</code> and the constant <code>AN</code>/<code>DP</code> outputs need no logic at all.</p>
+<div class="note">Vivado reports some warnings such as “port DP driven by constant 1” and “AN[7] driven by constant 1”. These are expected: we deliberately tied those outputs to fixed values. Read every warning, but only act on the ones you didn't intend.</div>
+<!--SHOT 3-->
+
+<h2><span class="n">7</span>Program the FPGA</h2>
+<ol>
+<li>Connect the micro-USB cable to the board's <span class="k">PROG/UART</span> port and to the PC. Leave the power-source jumper on <span class="k">USB</span> (the default).</li>
+<li>Slide the <span class="k">POWER</span> switch on. The red power LED lights.</li>
+<li>In Vivado: <span class="k">Open Hardware Manager</span> → <span class="k">Open Target</span> → <span class="k">Auto Connect</span>. The device <code>xc7a100t_0</code> appears in the Hardware panel.</li>
+<li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span>. The bitstream path fills in automatically (<code>…/sw_display.runs/impl_1/sw_display.bit</code>). Click <span class="k">Program</span>.</li>
+<li>After about 5 seconds, the green <span class="k">DONE</span> LED on the board lights. The FPGA is now running your design.</li>
+</ol>
+<!--SHOT 4-->
+<div class="note">Programming over JTAG loads the design into the FPGA's temporary memory. <span class="k">It is lost when power goes off</span>, so repeat step 4 after every power cycle.</div>
+
+<div class="keep"><h2><span class="n">8</span>Verify that it works</h2>
+<p>Go through this table on the board, one row at a time. Each row has three things to check: the digit, the LEDs, and that the other 7 digits stay dark.</p>
+<table><tr><th>SW3 SW2 SW1 SW0</th><th>Display shows</th><th>LEDs LD3–LD0</th></tr>
+<tr><td><code>0 0 0 0</code></td><td>0</td><td>all off</td></tr>
+<tr><td><code>0 0 0 1</code></td><td>1</td><td>LD0</td></tr>
+<tr><td><code>0 1 0 1</code></td><td>5</td><td>LD2, LD0</td></tr>
+<tr><td><code>1 0 0 1</code></td><td>9</td><td>LD3, LD0</td></tr>
+<tr><td><code>1 0 1 0</code></td><td>A</td><td>LD3, LD1</td></tr>
+<tr><td><code>1 0 1 1</code></td><td>b (lower case, so it isn't confused with 8)</td><td>LD3, LD1, LD0</td></tr>
+<tr><td><code>1 1 1 1</code></td><td>F</td><td>all on</td></tr></table></div>
+<p>If every row matches, the board behaves exactly like the simulation in Section 3. That is the goal of the whole flow: <span class="k">simulation and hardware agree</span>.</p>
+<!--SHOT 5-->
+<h3>Video clips</h3>
+<div class="vid"><img src="media/sim_frames.png" style="width:46%;border:1px solid #dde1e8;border-radius:4pt"><div>
+<p><b>Simulation clip (included):</b> <code>media/sw_display_simulation.mp4</code>, 26 s. It counts the switches 0000 &rarr; 1111 and shows the testbench output next to a picture of the board drawn from the simulated signals. It ends with <b>PASS (16/16)</b>. Made by <code>tools/make_media.js</code> from a real Icarus Verilog run.</p></div></div>
+<!--BOARD VIDEO-->
+
+<h3>If something is wrong</h3>
+<table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>All 8 digits show the same thing</td><td><code>AN</code> pins not constrained, or all set to 0</td><td>check the <code>AN</code> lines in the .xdc</td></tr>
+<tr><td>Segments lit where they should be dark (inverted)</td><td>wrote patterns as active-high</td><td>invert the patterns: 0 = lit</td></tr>
+<tr><td>Wrong segments light up</td><td><code>SEG[0]</code> isn't <code>CA</code>, or the bit order is reversed</td><td>match the order in Section 5's table</td></tr>
+<tr><td>Bitstream error “unconstrained ports” or “IOSTANDARD not set”</td><td>a port is missing from the .xdc, or its name is misspelled</td><td>compare port names letter by letter</td></tr>
+<tr><td>Hardware Manager finds no device</td><td>cable in the wrong port, board off, or Linux cable drivers missing</td><td>use the PROG port; on Linux, run Vivado's <code>install_drivers</code> script</td></tr></table>
+
+<div class="keep"><h2><span class="n">9</span>Shortcut: build and program with one command</h2>
+<p class="lead">Once you understand the GUI steps, the same flow runs from a script. Every report in this tutorial came from it. Run these inside the <code>tutorial/</code> folder:</p>
+<pre>vivado -mode batch -source build.tcl     # synth → place → route → out/sw_display.bit
+vivado -mode batch -source program.tcl   # load it onto the connected board</pre>
+<p>Our mini-project builds the same way. The board top module <code>nexys_top</code> wraps the MNIST accelerator with the switches, a start button, this kind of 7-segment display and a VGA monitor. It meets timing at 100 MHz with 0.708 ns of slack and recognises 15 of its 16 stored test images, the same as our Python model. Only the HDL and the .xdc change. Sections 4–8 stay identical.</p></div>
+</body></html>

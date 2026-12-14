@@ -26,6 +26,11 @@ ol, ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
 .row { display: flex; gap: 14pt; align-items: center; }
 .meta td { border: none; padding: 1pt 8pt 1pt 0; } .meta td:first-child { color: #5b6170; width: 80pt; }
 .k { font-weight: 600; }
+figure.fig { margin: 6pt 0 12pt; break-inside: avoid; text-align: center; }
+figure.fig img { max-width: 100%; border: 1px solid #dde1e8; border-radius: 4pt; }
+figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
+.todo { display: block; margin-top: 4pt; color: #d9472b; }
+.vid { display: flex; gap: 12pt; align-items: center; }
 </style></head><body>
 
 <h1>Using the Nexys A7 FPGA board: from Verilog to a working display</h1>
@@ -41,7 +46,7 @@ ol, ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
 <h2><span class="n">0</span>What you will build</h2>
 <p>When you flip slide switches <span class="k">SW3–SW0</span>, the rightmost 7-segment digit shows their binary value as one hex digit, and LEDs <span class="k">LD3–LD0</span> copy the switches. Example: switches <code>0101</code> show <span class="k">5</span>; <code>1010</code> shows <span class="k">A</span>.</p>
 <p>This is a small part of our mini-project, an MNIST digit-recognition accelerator. The accelerator shows its answer on the same 7-segment display. The flow you learn here is exactly the flow we used to put the full accelerator on the board (Section 9).</p>
-<div class="shot"><b>Screenshot 1 — add yours here</b><br>Photo of the finished result: the board with switches set to <code>1010</code> and the display showing <b>A</b>.</div>
+<div class="shot"><b>Screenshot 1 &mdash; add yours here</b><br>Photo of the finished result: the board with switches set to <code>1010</code> and the display showing <b>A</b>.<br><span class="todo">Save it as <code>tutorial/screenshots/shot1.png</code>, then run <code>python3 tutorial/tools/build_tutorial.py</code></span></div>
 <p class="k">You need:</p>
 <ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado installed (the free edition supports the Artix-7 100T)</li><li>The files in our repository's <code>tutorial/</code> folder: <code>sw_display.v</code>, <code>tb_sw_display.v</code>, <code>sw_display.xdc</code>, plus <code>build.tcl</code> and <code>program.tcl</code> for the shortcut in Section 9</li></ul>
 
@@ -144,6 +149,9 @@ ok   SW=1110 -&gt; shows e  (SEG=0000110)
 ok   SW=1111 -&gt; shows f  (SEG=0001110)
 tb_sw_display: PASS (16/16)</pre>
 <p>All 16 values pass, so the logic is correct. The rest of the tutorial only has to get it onto the board.</p>
+<figure class="fig"><img src="media/waveform.png"><figcaption>Figure 1. Simulation waveform of the testbench run (from <code>sw.vcd</code>). Every 10 ns the switches step to the next value. LED follows SW, SEG changes to the matching pattern, AN stays <code>11111110</code> (only digit 0 on).</figcaption></figure>
+<p>Reading the waveform: look at one column. At 50 ns, <code>SW = 5</code>, <code>SEG = 0010010</code>. The 0 bits are segments a, c, d, f, g, which make a <b>5</b>. To see the waves yourself, add <code>$dumpfile("sw.vcd"); $dumpvars(0, tb_sw_display);</code> to the testbench and open the file in GTKWave.</p>
+<figure class="fig"><img src="media/sim_frames.png"><figcaption>Figure 2. The same simulation drawn as the board (frames from the simulation video in Section 8). The segments are drawn straight from the simulated <code>SEG</code> output, so this is what the real board must show.</figcaption></figure>
 
 <h2><span class="n">4</span>Create the Vivado project</h2>
 <ol>
@@ -154,7 +162,7 @@ tb_sw_display: PASS (16/16)</pre>
 <li><span class="k">Default Part</span> → search <code>xc7a100tcsg324-1</code> and select it. This is the exact chip on the Nexys A7-100T. The wrong part means the bitstream will not load.</li>
 <li><span class="k">Finish</span>. In the <span class="k">Sources</span> panel, <code>sw_display</code> should appear in bold, which marks it as the top module.</li>
 </ol>
-<div class="shot"><b>Screenshot 2 — add yours here</b><br>Vivado <b>Sources</b> panel showing <code>sw_display</code> (bold, top) under Design Sources and <code>sw_display.xdc</code> under Constraints.</div>
+<div class="shot"><b>Screenshot 2 &mdash; add yours here</b><br>Vivado <b>Sources</b> panel showing <code>sw_display</code> (bold, top) under Design Sources and <code>sw_display.xdc</code> under Constraints.<br><span class="todo">Save it as <code>tutorial/screenshots/shot2.png</code>, then run <code>python3 tutorial/tools/build_tutorial.py</code></span></div>
 
 <h2><span class="n">5</span>Assign the I/O pins (the .xdc file)</h2>
 <p>The FPGA has hundreds of pins. The constraints file tells Vivado which physical pin each Verilog port connects to. Don't guess pin names. Digilent publishes a master file, <code>Nexys-A7-100T-Master.xdc</code>, with every pin of the board already written out.</p>
@@ -206,8 +214,17 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]</pre>
 <tr><td>No errors</td><td>Messages tab</td><td>0 errors</td></tr>
 <tr><td>Design-rule check (DRC)</td><td>Reports → Report DRC</td><td>0 violations</td></tr>
 <tr><td>Resources used</td><td>Reports → Report Utilization</td><td>4 LUTs of 63,400 · 24 I/O pins of 210 · 0 flip-flops</td></tr></table>
+<p class="lead">Excerpts from our real reports (<code>tutorial/out/</code>, Vivado 2026.1, 4 Dec 2026):</p>
+<pre class="out">utilization.rpt  (Design State: Routed, Device: xc7a100tcsg324-1)
+| Slice LUTs              |    4 |     0 |          0 |     63400 | &lt;0.01 |
+| Slice Registers         |    0 |     0 |          0 |    126800 |  0.00 |
+| Bonded IOB              |   24 |    24 |          0 |       210 | 11.43 |
+
+drc.rpt
+             Checks found: 0</pre>
+<p>Why only 4 LUTs and no flip-flops? The design has no clock, so it has no registers. Each segment is a function of only the 4 switch bits. An Artix-7 LUT6 has two outputs, so it can hold two such functions that share their inputs. The 7 segments therefore fit in 4 LUTs. <code>LED = SW</code> and the constant <code>AN</code>/<code>DP</code> outputs need no logic at all.</p>
 <div class="note">Vivado reports some warnings such as “port DP driven by constant 1” and “AN[7] driven by constant 1”. These are expected: we deliberately tied those outputs to fixed values. Read every warning, but only act on the ones you didn't intend.</div>
-<div class="shot"><b>Screenshot 3 — add yours here</b><br>Vivado after <b>Generate Bitstream</b>: the “Bitstream Generation successfully completed” dialog, or the Project Summary showing utilization.</div>
+<div class="shot"><b>Screenshot 3 &mdash; add yours here</b><br>Vivado after <b>Generate Bitstream</b>: the &ldquo;Bitstream Generation successfully completed&rdquo; dialog, or the Project Summary showing utilization.<br><span class="todo">Save it as <code>tutorial/screenshots/shot3.png</code>, then run <code>python3 tutorial/tools/build_tutorial.py</code></span></div>
 
 <h2><span class="n">7</span>Program the FPGA</h2>
 <ol>
@@ -217,7 +234,7 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]</pre>
 <li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span>. The bitstream path fills in automatically (<code>…/sw_display.runs/impl_1/sw_display.bit</code>). Click <span class="k">Program</span>.</li>
 <li>After about 5 seconds, the green <span class="k">DONE</span> LED on the board lights. The FPGA is now running your design.</li>
 </ol>
-<div class="shot"><b>Screenshot 4 — add yours here</b><br>Vivado <b>Hardware Manager</b> showing <code>xc7a100t_0</code> as <b>Programmed</b>.</div>
+<div class="shot"><b>Screenshot 4 &mdash; add yours here</b><br>Vivado <b>Hardware Manager</b> showing <code>xc7a100t_0</code> as <b>Programmed</b>.<br><span class="todo">Save it as <code>tutorial/screenshots/shot4.png</code>, then run <code>python3 tutorial/tools/build_tutorial.py</code></span></div>
 <div class="note">Programming over JTAG loads the design into the FPGA's temporary memory. <span class="k">It is lost when power goes off</span>, so repeat step 4 after every power cycle.</div>
 
 <div class="keep"><h2><span class="n">8</span>Verify that it works</h2>
@@ -231,8 +248,11 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]</pre>
 <tr><td><code>1 0 1 1</code></td><td>b (lower case, so it isn't confused with 8)</td><td>LD3, LD1, LD0</td></tr>
 <tr><td><code>1 1 1 1</code></td><td>F</td><td>all on</td></tr></table></div>
 <p>If every row matches, the board behaves exactly like the simulation in Section 3. That is the goal of the whole flow: <span class="k">simulation and hardware agree</span>.</p>
-<div class="shot"><b>Screenshot 5 — add yours here</b><br>Two photos side by side: switches <code>0101</code> showing <b>5</b>, and switches <code>1111</code> showing <b>F</b>, with the LEDs visible.</div>
-<div class="note"><span class="k">Video clip:</span> record 15–20 seconds of counting the switches from <code>0000</code> to <code>1111</code> while the display steps through 0 → F. Submit it with this document.</div>
+<div class="shot"><b>Screenshot 5 &mdash; add yours here</b><br>Board photos: switches <code>0101</code> showing <b>5</b>, and switches <code>1111</code> showing <b>F</b>, with the LEDs visible.<br><span class="todo">Save it as <code>tutorial/screenshots/shot5.png</code>, then run <code>python3 tutorial/tools/build_tutorial.py</code></span></div>
+<h3>Video clips</h3>
+<div class="vid"><img src="media/sim_frames.png" style="width:46%;border:1px solid #dde1e8;border-radius:4pt"><div>
+<p><b>Simulation clip (included):</b> <code>media/sw_display_simulation.mp4</code>, 26 s. It counts the switches 0000 &rarr; 1111 and shows the testbench output next to a picture of the board drawn from the simulated signals. It ends with <b>PASS (16/16)</b>. Made by <code>tools/make_media.js</code> from a real Icarus Verilog run.</p></div></div>
+<div class="shot"><b>Board clip &mdash; record yours</b><br>15&ndash;20 s with a phone: flip the switches 0000 &rarr; 0001 &rarr; &hellip; &rarr; 1111 slowly, keep the display and LEDs in view.<br><span class="todo">Save it as <code>tutorial/media/sw_display_board.mp4</code> (under 10 MB), then rebuild.</span></div>
 
 <h3>If something is wrong</h3>
 <table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
@@ -246,5 +266,5 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]</pre>
 <p class="lead">Once you understand the GUI steps, the same flow runs from a script. Every report in this tutorial came from it. Run these inside the <code>tutorial/</code> folder:</p>
 <pre>vivado -mode batch -source build.tcl     # synth → place → route → out/sw_display.bit
 vivado -mode batch -source program.tcl   # load it onto the connected board</pre>
-<p>Our mini-project builds the same way. The board top module <code>nexys_top</code> wraps the MNIST accelerator with the switches, a start button, this kind of 7-segment display and a VGA monitor. It meets timing at 100 MHz with 1.024 ns of slack and recognises 15 of its 16 stored test images, the same as our Python model. Only the HDL and the .xdc change. Sections 4–8 stay identical.</p></div>
+<p>Our mini-project builds the same way. The board top module <code>nexys_top</code> wraps the MNIST accelerator with the switches, a start button, this kind of 7-segment display and a VGA monitor. It meets timing at 100 MHz with 0.708 ns of slack and recognises 15 of its 16 stored test images, the same as our Python model. Only the HDL and the .xdc change. Sections 4–8 stay identical.</p></div>
 </body></html>
