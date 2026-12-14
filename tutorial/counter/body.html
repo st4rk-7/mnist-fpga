@@ -1,0 +1,177 @@
+<h1>Using the Nexys A7 FPGA board: a debounced button counter</h1>
+<p class="sub">A step-by-step tutorial: press a button to count 0 → F on the 7-segment display, and see on the real board why a button must be debounced. Built with the debounce module from our MNIST accelerator mini-project.</p>
+<table class="meta">
+<tr><td>Course</td><td>EC5202 Digital System Design with HDL</td></tr>
+<tr><td>Board</td><td>Digilent Nexys A7-100T (AMD Artix-7 <code>xc7a100tcsg324-1</code>)</td></tr>
+<tr><td>Tools</td><td>AMD Vivado 2026.1 (any recent version works), Icarus Verilog for simulation</td></tr>
+<tr><td>Time</td><td>About 45 minutes</td></tr>
+<tr><td>Author</td><td>[your name and index number] · Group 15</td></tr>
+</table>
+<!--SKELETON WARNING-->
+
+<h2><span class="n">0</span>What you will build</h2>
+<p>Each press of the centre button <span class="k">BTNC</span> adds 1 to a counter. The rightmost 7-segment digit shows the count in hex (0 → F, then back to 0). LEDs <span class="k">LD3–LD0</span> show the same count in binary. The red <span class="k">CPU RESET</span> button sets it back to 0.</p>
+<p>Switch <span class="k">SW0</span> lets you see the problem and the fix on the real board:</p>
+<table><tr><th>SW0</th><th>Path used</th><th>What you see for one press</th></tr>
+<tr><td><code>0</code> (down)</td><td>raw button edge</td><td>the count often jumps by 2, 3, 4 … because the button contacts <b>bounce</b></td></tr>
+<tr><td><code>1</code> (up)</td><td><code>debounce.v</code> from our mini-project</td><td>always exactly <b>+1</b></td></tr></table>
+<p>In our mini-project (an FPGA that recognises handwritten digits), the same <code>debounce.v</code> cleans the button that starts the accelerator. Without it, one press would start several runs.</p>
+<!--SHOT 1-->
+<p class="k">You need:</p>
+<ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado (the free edition supports the Artix-7 100T)</li><li>From our repository: <code>tutorial/counter/btn_counter.v</code>, <code>tb_btn_counter.v</code>, <code>btn_counter.xdc</code>, <code>build.tcl</code>, <code>program.tcl</code>, and <code>rtl/debounce.v</code></li></ul>
+
+<div class="keep"><h2><span class="n">1</span>Plan the design</h2>
+<p>Draw the blocks first: what comes in, what goes out, and what sits between. Everything runs on the board's 100 MHz clock.</p>
+<svg viewBox="0 0 760 250" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d2027"/></marker></defs>
+<style>.b{fill:#f6f7fa;stroke:#1d2027;stroke-width:1.3}.h{fill:#fdf3ee;stroke:#d9472b;stroke-width:1.6}.t{font:600 12.5px Inter,'DejaVu Sans',sans-serif;fill:#1d2027}.s{font:11px Inter,'DejaVu Sans',sans-serif;fill:#5b6170}.l{fill:none;stroke:#1d2027;stroke-width:1.3}</style>
+<text x="10" y="74" class="t">BTNC</text><text x="10" y="212" class="t">SW0</text><text x="10" y="232" class="t">CPU_RESETN</text>
+<rect x="90" y="30" width="170" height="56" rx="6" class="h"/><text x="175" y="53" text-anchor="middle" class="t">debounce.v</text><text x="175" y="71" text-anchor="middle" class="s">2 FF + 10 ms counter + edge</text>
+<rect x="90" y="110" width="170" height="56" rx="6" class="b"/><text x="175" y="133" text-anchor="middle" class="t">raw edge detector</text><text x="175" y="151" text-anchor="middle" class="s">2 FF + edge, no waiting</text>
+<path d="M50,70 L70,70 L70,58 L88,58" class="l" marker-end="url(#a)"/><path d="M70,70 L70,138 L88,138" class="l" marker-end="url(#a)"/>
+<polygon points="300,45 330,60 330,135 300,150" class="b"/><text x="315" y="102" text-anchor="middle" class="t">MUX</text>
+<path d="M260,58 L298,58" class="l" marker-end="url(#a)"/><text x="268" y="50" class="s">clean_pulse</text>
+<path d="M260,138 L298,138" class="l" marker-end="url(#a)"/><text x="268" y="158" class="s">raw_pulse</text>
+<path d="M42,208 L315,208 L315,152" class="l" marker-end="url(#a)"/>
+<rect x="370" y="70" width="130" height="56" rx="6" class="b"/><text x="435" y="93" text-anchor="middle" class="t">4-bit counter</text><text x="435" y="111" text-anchor="middle" class="s">count + 1 on step</text>
+<path d="M330,98 L368,98" class="l" marker-end="url(#a)"/><text x="336" y="90" class="s">step</text>
+<path d="M88,228 L435,228 L435,128" class="l" marker-end="url(#a)"/><text x="300" y="242" class="s">synchronous reset</text>
+<rect x="545" y="40" width="130" height="50" rx="6" class="b"/><text x="610" y="62" text-anchor="middle" class="t">hex → 7-seg</text><text x="610" y="79" text-anchor="middle" class="s">case decoder</text>
+<path d="M500,90 L520,90 L520,65 L543,65" class="l" marker-end="url(#a)"/><path d="M520,90 L520,150 L690,150" class="l" marker-end="url(#a)"/>
+<path d="M675,65 L700,65" class="l" marker-end="url(#a)"/><text x="704" y="69" class="t">SEG</text><text x="696" y="154" class="t">LED</text>
+<text x="545" y="190" class="s">AN = 11111110 (digit 0 on), DP = 1 (off): constants</text>
+<text x="380" y="24" class="s">count</text>
+</svg>
+<table><tr><th>Block</th><th>Code</th><th>Hardware it becomes</th></tr>
+<tr><td>debounce</td><td><code>rtl/debounce.v</code> (mini-project, unchanged)</td><td>2 flip-flops, a 20-bit counter, a comparator, an edge detector</td></tr>
+<tr><td>raw edge detector</td><td>3 registers + <code>raw_s1 &amp; ~raw_prev</code></td><td>3 flip-flops, 1 AND gate, 1 NOT gate</td></tr>
+<tr><td>MUX</td><td><code>SW0 ? clean_pulse : raw_pulse</code></td><td>2-to-1 multiplexer (part of a LUT)</td></tr>
+<tr><td>counter</td><td><code>count &lt;= count + 1</code></td><td>4 flip-flops + 4-bit adder</td></tr>
+<tr><td>hex → 7-seg</td><td><code>always @(*)</code> + <code>case</code></td><td>LUTs (no flip-flops)</td></tr></table></div>
+
+<div class="note"><span class="k">Why buttons bounce.</span> Inside a push-button, two metal contacts hit each other and spring apart a few times before they settle. This takes about 1–5 ms. At 100 MHz the FPGA sees every one of those edges, so one press looks like many presses. The debounce module only accepts a new level after it has stayed the same for 10 ms:
+<br><b>10 ms × 100 MHz = 0.010 s × 100,000,000 /s = 1,000,000 clocks</b>, which needs a 20-bit counter (2<sup>20</sup> = 1,048,576).</div>
+
+<h2><span class="n">2</span>Write the HDL</h2>
+<h3>2.1 The debounce module (reused from our mini-project)</h3>
+<p class="lead">The important lines of <code>rtl/debounce.v</code>:</p>
+<pre>always @(posedge clk) begin           // 2-flip-flop synchroniser
+    sync_0 &lt;= btn_in;                 //   the button is not in step with the clock;
+    sync_1 &lt;= sync_0;                 //   2 FFs give a metastable value time to settle
+end
+...
+if (sync_1 == btn_clean)        cnt &lt;= 0;            // no change: restart the wait
+else if (cnt == COUNT_MAX - 1) begin                 // stable for 10 ms: accept it
+    btn_clean &lt;= sync_1;  cnt &lt;= 0;
+end else                        cnt &lt;= cnt + 1;
+btn_prev  &lt;= btn_clean;
+btn_pulse &lt;= btn_clean &amp; ~btn_prev;                  // 1 clock on the rising edge</pre>
+<p><code>COUNT_MAX</code> is a <b>parameter</b>. On the board it is 1,000,000 (10 ms). In the testbench we set it to 4, so the simulation finishes in microseconds instead of seconds.</p>
+<h3>2.2 The top module: <code>btn_counter.v</code></h3>
+<p class="lead">This is the module you put on the board. Its ports are the board pins.</p>
+<!--FILE btn_counter.v-->
+<table><tr><th>Code</th><th>Meaning</th><th>Hardware</th></tr>
+<tr><td><code>debounce #(.COUNT_MAX(...)) u_db (...)</code></td><td>one copy of our debounce module, ports connected by name</td><td>the debounce circuit above</td></tr>
+<tr><td><code>always @(posedge CLK100MHZ)</code> with <code>&lt;=</code></td><td>registers that update together at each clock edge</td><td>D flip-flops</td></tr>
+<tr><td><code>if (!CPU_RESETN) count &lt;= 0;</code></td><td>synchronous reset; the button is active-low</td><td>reset input of the flip-flops</td></tr>
+<tr><td><code>assign step = SW0 ? ... : ...;</code></td><td>choose debounced or raw pulse</td><td>2-to-1 multiplexer</td></tr>
+<tr><td><code>always @(*)</code> + <code>case (count)</code> + <code>default</code></td><td>7-segment pattern for each count; every path assigns SEG</td><td>LUTs, and no latch</td></tr></table>
+
+<h2><span class="n">3</span>Simulate before you touch the board</h2>
+<p class="lead">The testbench <code>tb_btn_counter.v</code> makes a <b>bouncy</b> button: it flips the input 0/1 a few times quickly before it settles, and again on release. It then checks:</p>
+<ol><li>after reset the count is 0;</li><li>with <code>SW0 = 1</code>, three bouncy presses give 1, 2, 3 (exactly +1 each);</li><li>with <code>SW0 = 0</code>, one bouncy press makes the count jump by more than 1;</li><li><code>CPU_RESETN</code> sets the count back to 0;</li><li>every time, LED = count, the segments show the right digit, and only digit 0 is on.</li></ol>
+<pre>iverilog -g2005 -Wall -o build/tb_btn tutorial/counter/tb_btn_counter.v \
+    tutorial/counter/btn_counter.v rtl/debounce.v
+vvp build/tb_btn</pre>
+<p class="lead">Our real result:</p>
+<!--SIMOUT-->
+<!--FIG WAVE-->
+<!--FIG FRAMES-->
+
+<h2><span class="n">4</span>Create the Vivado project</h2>
+<ol>
+<li>Open Vivado → <span class="k">Create Project</span> → Next. Name it <code>btn_counter</code>. Use a folder path with no spaces.</li>
+<li>Project type: <span class="k">RTL Project</span>.</li>
+<li><span class="k">Add Sources</span> → Add Files → <code>btn_counter.v</code> <b>and</b> <code>rtl/debounce.v</code>. Target language: Verilog. (Both files are needed: the top module uses the debounce module.)</li>
+<li><span class="k">Add Constraints</span> → Add Files → <code>btn_counter.xdc</code>.</li>
+<li>Default Part → search <code>xc7a100tcsg324-1</code> and select it.</li>
+<li>Finish. In <span class="k">Sources</span>, <code>btn_counter</code> is bold (the top module) and <code>u_db : debounce</code> is listed under it.</li>
+</ol>
+<!--SHOT 2-->
+
+<h2><span class="n">5</span>Assign the I/O pins (the .xdc file)</h2>
+<p>The constraints file connects each Verilog port to a physical pin. We copied the lines from Digilent's master file <code>Nexys-A7-100T-Master.xdc</code>, removed the <code>#</code>, and made each name inside <code>get_ports { }</code> match our ports exactly. This design has a clock, so it needs one new kind of line:</p>
+<pre>set_property -dict { PACKAGE_PIN E3  IOSTANDARD LVCMOS33 } [get_ports { CLK100MHZ }];
+create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { CLK100MHZ }];</pre>
+<p><code>create_clock</code> tells Vivado the clock period is 10 ns (100 MHz). Vivado then checks that every path from one flip-flop to the next is faster than 10 ns. Without this line it cannot check timing.</p>
+<table><tr><th>Port</th><th>FPGA pin</th><th>Board part</th><th>Active level</th></tr>
+<tr><td><code>CLK100MHZ</code></td><td>E3</td><td>100 MHz oscillator</td><td>—</td></tr>
+<tr><td><code>CPU_RESETN</code></td><td>C12</td><td>red CPU RESET button</td><td>pressed = 0</td></tr>
+<tr><td><code>BTNC</code></td><td>N17</td><td>centre button</td><td>pressed = 1</td></tr>
+<tr><td><code>SW0</code></td><td>J15</td><td>slide switch SW0 (renamed from <code>SW[0]</code>)</td><td>up = 1</td></tr>
+<tr><td><code>LED[0]</code>…<code>LED[3]</code></td><td>H17, K15, J13, N14</td><td>LD0–LD3</td><td>1 = on</td></tr>
+<tr><td><code>SEG[0]</code>…<code>SEG[6]</code></td><td>T10, R10, K16, K13, P15, T11, L18</td><td>segments CA–CG</td><td>0 = lit</td></tr>
+<tr><td><code>DP</code></td><td>H15</td><td>decimal point</td><td>0 = lit</td></tr>
+<tr><td><code>AN[0]</code>…<code>AN[7]</code></td><td>J17, J18, T9, J14, P14, T14, K2, U13</td><td>digit enables</td><td>0 = on</td></tr></table>
+
+<h2><span class="n">6</span>Synthesize, implement, and generate the bitstream</h2>
+<p>In the <span class="k">Flow Navigator</span>, click <span class="k">Generate Bitstream</span> (answer Yes to run synthesis and implementation first).</p>
+<table><tr><th>Stage</th><th>What it does</th></tr>
+<tr><td>Synthesis</td><td>turns the Verilog into LUTs and flip-flops</td></tr>
+<tr><td>Implementation</td><td>places them on the chip, routes the wires, and checks timing against the 10 ns clock</td></tr>
+<tr><td>Generate Bitstream</td><td>writes <code>btn_counter.bit</code></td></tr></table>
+<p class="lead">Check these results before you program the board:</p>
+<!--VIVADO-->
+<p><b>WNS (worst negative slack)</b> is the time left over on the slowest flip-flop-to-flip-flop path. A positive WNS means the design meets 100 MHz. A negative WNS means it is too slow, and the board may behave randomly.</p>
+<!--SHOT 3-->
+
+<h2><span class="n">7</span>Program the FPGA</h2>
+<ol>
+<li>Connect the micro-USB cable to the <span class="k">PROG/UART</span> port. Power jumper on <span class="k">USB</span>.</li>
+<li>Slide <span class="k">POWER</span> on.</li>
+<li>Vivado: <span class="k">Open Hardware Manager</span> → <span class="k">Open Target</span> → <span class="k">Auto Connect</span>. <code>xc7a100t_0</code> appears.</li>
+<li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span> → <span class="k">Program</span>. The green <span class="k">DONE</span> LED lights after a few seconds.</li>
+</ol>
+<!--SHOT 4-->
+<div class="note">The design is lost when the power goes off. Program it again after every power cycle.</div>
+
+<div class="keep"><h2><span class="n">8</span>Verify that it works</h2>
+<p>Do each row on the board, in order.</p>
+<table><tr><th>#</th><th>Action</th><th>Expected display</th><th>Expected LEDs LD3–LD0</th></tr>
+<tr><td>1</td><td>press CPU RESET</td><td>0</td><td>all off</td></tr>
+<tr><td>2</td><td>SW0 up (debounce on), press BTNC 3 times</td><td>1, 2, 3</td><td>0001, 0010, 0011</td></tr>
+<tr><td>3</td><td>hold BTNC down for 2 seconds</td><td>+1 only (counts the press, not the time)</td><td>0100</td></tr>
+<tr><td>4</td><td>press BTNC until F, then once more</td><td>… E, F, 0 (wraps around)</td><td>1111 → 0000</td></tr>
+<tr><td>5</td><td>SW0 down (raw), press BTNC 10 times quickly</td><td>often jumps by 2 or more</td><td>follows the display</td></tr>
+<tr><td>6</td><td>SW0 up again, press 10 times</td><td>exactly +1 every time</td><td>follows the display</td></tr></table></div>
+<p>Row 5 depends on your button. Some buttons are cleaner than others, so a few presses may still give +1. Press lightly and quickly. Over 10 presses you should see several jumps. Row 6 must never jump: that is the debounce working, and it is the same result as the simulation in Section 3.</p>
+<!--SHOT 5-->
+<h3>Video clips</h3>
+<!--FIG VIDEO-->
+<!--BOARD VIDEO-->
+
+<h3>If something is wrong</h3>
+<table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Display stays 0, buttons do nothing</td><td>reset treated as active-high, so the design is always in reset</td><td>use <code>if (!CPU_RESETN)</code>: the button gives 0 when pressed</td></tr>
+<tr><td>Nothing works at all; timing report says “no clock”</td><td><code>CLK100MHZ</code> pin or <code>create_clock</code> missing in the .xdc</td><td>add both clock lines from Section 5</td></tr>
+<tr><td>Jumps even with SW0 up</td><td>the debounce parameter is still 4 (the testbench value)</td><td>only the testbench overrides <code>DEBOUNCE_CYCLES</code>; the top must use 1,000,000</td></tr>
+<tr><td>Counts many times while the button is held</td><td>the counter uses the level (<code>btn_clean</code>) instead of the pulse</td><td>count on <code>clean_pulse</code> (1 clock per press)</td></tr>
+<tr><td>Error: module <code>debounce</code> not found</td><td><code>rtl/debounce.v</code> not added to the project</td><td>Add Sources → <code>rtl/debounce.v</code></td></tr>
+<tr><td>Segments look inverted</td><td>patterns written active-high</td><td>0 = lit on this board</td></tr></table>
+
+<div class="keep"><h2><span class="n">9</span>Shortcut: build and program with one command</h2>
+<p>The same flow as Sections 4–7, as scripts. Run them inside <code>tutorial/counter/</code>:</p>
+<pre>vivado -mode batch -source build.tcl     # synth → place → route → reports → out/btn_counter.bit
+vivado -mode batch -source program.tcl   # load it onto the connected board</pre>
+<p>Our full mini-project is built the same way (<code>build_vivado.tcl</code>). Its board top <code>nexys_top</code> uses this same <code>debounce.v</code> on BTNC to start the MNIST accelerator. It meets timing at 100 MHz with 0.708 ns of slack.</p></div>
+
+<div class="keep"><h2><span class="n">10</span>What this example shows</h2>
+<table><tr><th>Course topic</th><th>Where in this tutorial</th></tr>
+<tr><td>Sequential logic, non-blocking <code>&lt;=</code></td><td>counter and synchroniser registers</td></tr>
+<tr><td>Synchronous reset, active-low inputs</td><td><code>if (!CPU_RESETN)</code></td></tr>
+<tr><td>Parameterised modules</td><td><code>COUNT_MAX</code> / <code>DEBOUNCE_CYCLES</code> (1,000,000 on the board, 4 in simulation)</td></tr>
+<tr><td>Combinational logic without latches</td><td><code>case</code> decoder with <code>default</code></td></tr>
+<tr><td>Top module, instantiation by name</td><td><code>debounce u_db (.clk(...), ...)</code></td></tr>
+<tr><td>Button debounce (lecture exercise)</td><td><code>debounce.v</code>: 10 ms stable before accepting</td></tr>
+<tr><td>Constraints, timing</td><td><code>create_clock</code>, WNS in Section 6</td></tr>
+<tr><td>Self-checking testbench</td><td><code>tb_btn_counter.v</code> prints PASS/FAIL by itself</td></tr></table></div>
