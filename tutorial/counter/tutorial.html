@@ -50,7 +50,7 @@ figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
 <tr><td><code>0</code> (down)</td><td>raw button edge</td><td>the count often jumps by 2, 3, 4 … because the button contacts <b>bounce</b></td></tr>
 <tr><td><code>1</code> (up)</td><td><code>debounce.v</code> from my group's mini-project</td><td>always exactly <b>+1</b></td></tr></table>
 <p>In our mini-project (an FPGA that recognises handwritten digits), the same <code>debounce.v</code> cleans the button that starts the accelerator. Without it, one press would start several runs.</p>
-<div class="shot"><b>Screenshot 1 &mdash; add yours here</b><br>Photo of the board after a few presses with SW0 up: the display shows <b>3</b> and LEDs LD1, LD0 are on.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot1.png</code>, then rebuild.</span></div>
+<div class="shot"><b>Picture 1 &mdash; add yours here</b><br>Photo of the board after a few presses with SW0 up: the display shows <b>3</b> and LEDs LD1, LD0 are on.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot1.png</code> (screenshot) or <code>shot1.jpg</code> (phone photo); add <code>shot1b.jpg</code> for a second picture. Then rebuild.</span></div>
 <p class="k">You need:</p>
 <ul><li>Nexys A7-100T board and its micro-USB cable</li><li>A PC with Vivado (the free edition supports the Artix-7 100T)</li><li>From the group repository: <code>tutorial/counter/btn_counter.v</code>, <code>tb_btn_counter.v</code>, <code>btn_counter.xdc</code>, <code>build.tcl</code>, <code>program.tcl</code>, and <code>rtl/debounce.v</code></li></ul>
 
@@ -232,7 +232,7 @@ tb_btn_counter: PASS</pre>
 <li>Default Part → search <code>xc7a100tcsg324-1</code> and select it.</li>
 <li>Finish. In <span class="k">Sources</span>, <code>btn_counter</code> is bold (the top module) and <code>u_db : debounce</code> is listed under it.</li>
 </ol>
-<div class="shot"><b>Screenshot 2 &mdash; add yours here</b><br>Vivado <b>Sources</b> panel: <code>btn_counter</code> (bold, top) with <code>u_db : debounce</code> under it, and <code>btn_counter.xdc</code> under Constraints.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot2.png</code>, then rebuild.</span></div>
+<div class="shot"><b>Picture 2 &mdash; add yours here</b><br>Vivado <b>Sources</b> panel: <code>btn_counter</code> (bold, top) with <code>u_db : debounce</code> under it, and <code>btn_counter.xdc</code> under Constraints.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot2.png</code> (screenshot) or <code>shot2.jpg</code> (phone photo); add <code>shot2b.jpg</code> for a second picture. Then rebuild.</span></div>
 
 <h2><span class="n">5</span>Assign the I/O pins (the .xdc file)</h2>
 <p>The constraints file connects each Verilog port to a physical pin. We copied the lines from Digilent's master file <code>Nexys-A7-100T-Master.xdc</code>, removed the <code>#</code>, and made each name inside <code>get_ports { }</code> match our ports exactly. This design has a clock, so it needs one new kind of line:</p>
@@ -258,7 +258,7 @@ create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { C
 <p class="lead">Check these results before you program the board:</p>
 <div class="shot"><b>Vivado results &mdash; not built yet</b><br>Run <code>vivado -mode batch -source build.tcl</code> inside <code>tutorial/counter/</code>, then rebuild this document. The real numbers (LUTs, flip-flops, I/O pins, WNS, DRC) are read from <code>out/*.rpt</code> and appear here.</div>
 <p><b>WNS (worst negative slack)</b> is the time left over on the slowest flip-flop-to-flip-flop path. A positive WNS means the design meets 100 MHz. A negative WNS means it is too slow, and the board may behave randomly.</p>
-<div class="shot"><b>Screenshot 3 &mdash; add yours here</b><br>Vivado after <b>Generate Bitstream</b>: the Project Summary with utilization and timing (WNS), or the &ldquo;Bitstream Generation successfully completed&rdquo; dialog.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot3.png</code>, then rebuild.</span></div>
+<div class="shot"><b>Picture 3 &mdash; add yours here</b><br>Vivado after <b>Generate Bitstream</b>: the Project Summary with utilization and timing (WNS), or the &ldquo;Bitstream Generation successfully completed&rdquo; dialog.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot3.png</code> (screenshot) or <code>shot3.jpg</code> (phone photo); add <code>shot3b.jpg</code> for a second picture. Then rebuild.</span></div>
 
 <h2><span class="n">7</span>Program the FPGA</h2>
 <ol>
@@ -267,7 +267,7 @@ create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { C
 <li>Vivado: <span class="k">Open Hardware Manager</span> → <span class="k">Open Target</span> → <span class="k">Auto Connect</span>. <code>xc7a100t_0</code> appears.</li>
 <li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span> → <span class="k">Program</span>. The green <span class="k">DONE</span> LED lights after a few seconds.</li>
 </ol>
-<div class="shot"><b>Screenshot 4 &mdash; add yours here</b><br>Vivado <b>Hardware Manager</b> showing <code>xc7a100t_0</code> as <b>Programmed</b>.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot4.png</code>, then rebuild.</span></div>
+<div class="shot"><b>Picture 4 &mdash; add yours here</b><br>Vivado <b>Hardware Manager</b> showing <code>xc7a100t_0</code> as <b>Programmed</b>.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot4.png</code> (screenshot) or <code>shot4.jpg</code> (phone photo); add <code>shot4b.jpg</code> for a second picture. Then rebuild.</span></div>
 <div class="note">The design is lost when the power goes off. Program it again after every power cycle.</div>
 
 <div class="keep"><h2><span class="n">8</span>Verify that it works</h2>
@@ -280,7 +280,7 @@ create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { C
 <tr><td>5</td><td>SW0 down (raw), press BTNC 10 times quickly</td><td>often jumps by 2 or more</td><td>follows the display</td></tr>
 <tr><td>6</td><td>SW0 up again, press 10 times</td><td>exactly +1 every time</td><td>follows the display</td></tr></table></div>
 <p>Row 5 depends on your button. Some buttons are cleaner than others, so a few presses may still give +1. Press lightly and quickly. Over 10 presses you should see several jumps. Row 6 must never jump: that is the debounce working, and it is the same result as the simulation in Section 3.</p>
-<div class="shot"><b>Screenshot 5 &mdash; add yours here</b><br>Two board photos: SW0 up showing an exact count, and SW0 down after a press that jumped.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot5.png</code>, then rebuild.</span></div>
+<div class="shot"><b>Picture 5 &mdash; add yours here</b><br>Two board photos: SW0 up showing an exact count, and SW0 down after a press that jumped.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot5.png</code> (screenshot) or <code>shot5.jpg</code> (phone photo); add <code>shot5b.jpg</code> for a second picture. Then rebuild.</span></div>
 <h3>Video clips</h3>
 <p><b>Simulation clip (included):</b> <code>media/btn_counter_simulation.mp4</code>. It replays the testbench on a picture of the board: three debounced presses (+1 each), then one raw press that jumps, then reset. Every frame is drawn from the simulated signals.</p>
 <div class="shot"><b>Board clip &mdash; record yours</b><br>30&ndash;45 s with a phone, with your voice: SW0 down, press BTNC several times (the count jumps); SW0 up, press again (exactly +1); press CPU RESET (back to 0).<br><span class="todo">Save it as <code>tutorial/counter/media/btn_counter_board.mp4</code> (under 10 MB), then rebuild.</span></div>

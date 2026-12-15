@@ -39,6 +39,7 @@
   <span>Board: Nexys A7-100T</span><span>Design: <code>tutorial/counter/</code></span>
   <span>Your laptop · lab time: about 30 min</span><span>Due: end of Wed 16 Dec (Thu 12:00 AM)</span>
 </div>
+<div class="ok"><b>Two kinds of picture.</b> (1) A <b>screenshot</b> (<code>shotN.png</code>): sharp text, so the examiner can read the Vivado numbers. (2) A <b>phone photo or video of the laptop screen next to the board</b> (<code>shotNb.jpg</code>, and the video): this is your <b>live proof</b>. Take both. The tutorial shows them side by side.</div>
 <p>You use <b>your own laptop</b>, so do Parts 0, 2, 3 and 4 at home. In the lab you only need Parts 1 and 5–9. Follow the steps in order. A <b>yellow box</b> means: take a picture or video now. Tick each box as you go.</p>
 
 <table>
@@ -94,8 +95,7 @@ You must see <code>tb_btn_counter: PASS</code>. (The simulation figures and vide
 <li>In <span class="k">Sources</span>, <code>btn_counter</code> must be <b>bold</b> (the top module). Click the <b>&gt;</b> arrow to show <code>u_db : debounce</code> under it. Open <b>Constraints</b> to show the <code>.xdc</code>.<br>
 If another file is bold: right-click <code>btn_counter</code> → <span class="k">Set as Top</span>.</li>
 </ol>
-<div class="cam"><b>Screenshot 2.</b> The Sources panel: <code>btn_counter</code> bold, <code>u_db : debounce</code> under it, <code>btn_counter.xdc</code> under Constraints.
-Windows: <span class="k">Win + Shift + S</span>, select the area, then paste into Paint and save as <code>shot2.png</code>. Use a real screenshot, not a phone photo of the screen.</div>
+<div class="cam"><b>Screenshot 2.</b> The Sources panel: <code>btn_counter</code> bold, <code>u_db : debounce</code> under it, <code>btn_counter.xdc</code> under Constraints. Press <span class="k">Win + Shift + S</span>, select the area, paste into Paint, save as <code>tutorial/counter/screenshots/shot2.png</code>.</div>
 
 <h2>3. Synthesis, implementation and bitstream <span class="t">10 min · at home</span></h2>
 <ol>
@@ -104,7 +104,7 @@ Windows: <span class="k">Win + Shift + S</span>, select the area, then paste int
 <li>When the dialog <b>"Bitstream Generation successfully completed"</b> appears, take the screenshot below, then click <b>Cancel</b>.</li>
 <li>Open the <span class="k">Project Summary</span> tab. Check: <b>WNS</b> is <b>positive</b> (timing met), and there are no red errors in the Messages tab. Critical warnings about unused pins can be ignored; errors cannot.</li>
 </ol>
-<div class="cam"><b>Screenshot 3.</b> The Project Summary showing <b>Utilization</b> and <b>Timing (WNS)</b>. Or the "successfully completed" dialog. Save as <code>shot3.png</code>.</div>
+<div class="cam"><b>Screenshot 3.</b> The Project Summary showing <b>Utilization</b> and <b>Timing (WNS)</b>. Save as <code>shot3.png</code>. <br><b>Optional phone photo</b> <code>shot3b.jpg</code>: the "Bitstream Generation successfully completed" dialog on your laptop screen.</div>
 
 <h2>4. Make the report files <span class="t">5 min · at home</span></h2>
 <p>The tutorial reads its numbers (LUTs, flip-flops, WNS, DRC) from text reports in <code>tutorial/counter/out/</code>. <code>build.tcl</code> makes them. Do <b>one</b> of these:</p>
@@ -128,7 +128,7 @@ source build.tcl</pre></td></tr>
 <li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span>. The bitstream file is filled in (the <code>.runs/impl_1/btn_counter.bit</code> file, or choose <code>out/btn_counter.bit</code>; both are the same design). Click <span class="k">Program</span>.</li>
 <li>After a few seconds the green <span class="k">DONE</span> LED on the board lights, and the rightmost digit shows <b>0</b>.</li>
 </ol>
-<div class="cam"><b>Screenshot 4.</b> Hardware Manager with <code>xc7a100t_0</code> showing <b>Programmed</b>. Save as <code>shot4.png</code>.</div>
+<div class="cam"><b>Screenshot 4.</b> Hardware Manager with <code>xc7a100t_0</code> showing <b>Programmed</b>. Save as <code>shot4.png</code>.<br><b>Live-proof photo</b> <code>shot4b.jpg</code> (most important photo): phone photo with the <b>laptop screen and the board in one picture</b>. The screen shows "Programmed", and the board shows the green DONE LED and the digit <b>0</b>.</div>
 <div class="warn">The FPGA forgets the design when the power goes off. If you switch the board off, program it again before you continue.</div>
 
 <h2>6. Verify on the board <span class="t">5 min</span></h2>
@@ -161,6 +161,22 @@ source build.tcl</pre></td></tr>
 <tr><td>7</td><td>Close-up of the display and LEDs, still</td><td>4 s</td><td>"The same debounce module starts the digit recogniser in my group's project."</td></tr>
 </table>
 <p>Keep your fingers away from the display, and press the button from the side, so the camera can see the digit.</p>
+<h3>The live-proof take (record this one first)</h3>
+<p>One clip, about 20 s, <b>no cuts</b>. Put the laptop and the board side by side so both fit in the frame.</p>
+<ol>
+<li>Film the laptop: click <span class="k">Program</span> in Vivado.</li>
+<li>Move to the board: the DONE LED lights and the digit shows 0.</li>
+<li>With SW0 up, press BTNC 3 times → 1, 2, 3.</li>
+</ol>
+<p>Use this clip in your video in place of clips 2 and 3. Do not speed it up: the digit must change at the same moment your finger presses.</p>
+<h3>Filming or photographing a laptop screen</h3>
+<ul>
+<li>Hold the phone straight in front of the screen, not at an angle.</li>
+<li>Make the Vivado text bigger first: <span class="k">Tools → Settings → Display → Scaling</span> (150 %). Restart Vivado if it asks.</li>
+<li>Laptop brightness about 70 %. No lamp or window behind you (reflections).</li>
+<li>If wavy lines (moiré) appear, move the phone a little back or tilt it slightly.</li>
+<li>Check the photo: can you read "Programmed" and the WNS number? If not, take it again.</li>
+</ul>
 
 <h2>8. Tutorial A, as a backup <span class="t">10 min, only if time</span></h2>
 <p>This is the switches → hex digit design. The bitstream is already made: <code>tutorial/out/sw_display.bit</code>.</p>
@@ -172,7 +188,7 @@ source build.tcl</pre></td></tr>
 
 <h2>9. Before you leave the lab <span class="t">2 min</span></h2>
 <ul class="check">
-<li><code>shot4.png</code> saved on your laptop (Screenshots 2 and 3 were taken at home)</li>
+<li><code>shot4.png</code> saved on your laptop, and the live-proof photo <code>shot4b.jpg</code> plus the live-proof clip on your phone</li>
 <li><code>shot1.jpg</code>, <code>shot5a.jpg</code>, <code>shot5b.jpg</code> on your phone. Open each one: sharp, no glare, digit readable</li>
 <li>7 video clips on your phone. Play each one: digit readable, button press visible</li>
 <li>Board off, board and cable returned</li>
@@ -183,7 +199,7 @@ source build.tcl</pre></td></tr>
 <li><b>Put the files in place</b> in your <code>mnist-fpga</code> folder:
 <table>
 <tr><th>File</th><th>Goes to</th></tr>
-<tr><td><code>shot1.jpg shot2.png shot3.png shot4.png shot5a.jpg shot5b.jpg</code></td><td><code>tutorial/counter/screenshots/</code></td></tr>
+<tr><td><code>shot1.jpg shot2.png shot3.png shot4.png shot5a.jpg shot5b.jpg</code><br>optional: <code>shot3b.jpg shot4b.jpg</code></td><td><code>tutorial/counter/screenshots/</code></td></tr>
 <tr><td><code>utilization.rpt timing_summary.rpt io.rpt drc.rpt btn_counter.bit</code></td><td><code>tutorial/counter/out/</code></td></tr>
 </table></li>
 <li><b>Record your voice</b> in a quiet room. Phone 20–30 cm from your mouth. Stay silent for 3 seconds first. Read the 7 lines from Part 7, with 1 second of silence between them.</li>

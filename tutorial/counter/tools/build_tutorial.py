@@ -41,15 +41,30 @@ def find(stem):
     return None
 
 
+def shot_files(n):
+    # shotN (or shotNa) and an optional second picture shotNb, shown side by side
+    return [p for p in (find(f"shot{n}") or find(f"shot{n}a"), find(f"shot{n}b")) if p]
+
+
+def shot_label(files, n):
+    kinds = ["Photo" if p.suffix.lower() in (".jpg", ".jpeg") else "Screenshot" for p in files]
+    if len(kinds) == 1:
+        return f"{kinds[0]} {n}."
+    if kinds[0] == kinds[1]:
+        return f"{kinds[0]}s {n}."
+    return f"{kinds[0]} and {kinds[1].lower()} {n}."
+
+
 def shot(n):
-    if n == 5 and find("shot5a") and find("shot5b"):
-        imgs = "".join(f'<img src="screenshots/{find(s).name}" style="width:49%">' for s in ("shot5a", "shot5b"))
-        return f'<figure class="fig"><div class="row">{imgs}</div><figcaption>Screenshot {n}. {SHOTS[n]}</figcaption></figure>'
-    p = find(f"shot{n}")
-    if p:
-        return f'<figure class="fig"><img src="screenshots/{p.name}"><figcaption>Screenshot {n}. {SHOTS[n]}</figcaption></figure>'
-    return (f'<div class="shot"><b>Screenshot {n} &mdash; add yours here</b><br>{SHOTS[n]}<br>'
-            f'<span class="todo">Save it as <code>tutorial/counter/screenshots/shot{n}.png</code>, then rebuild.</span></div>')
+    files = shot_files(n)
+    if len(files) == 2:
+        imgs = "".join(f'<img src="screenshots/{p.name}" style="width:49%">' for p in files)
+        return f'<figure class="fig"><div class="row">{imgs}</div><figcaption>{shot_label(files, n)} {SHOTS[n]}</figcaption></figure>'
+    if files:
+        return f'<figure class="fig"><img src="screenshots/{files[0].name}"><figcaption>{shot_label(files, n)} {SHOTS[n]}</figcaption></figure>'
+    return (f'<div class="shot"><b>Picture {n} &mdash; add yours here</b><br>{SHOTS[n]}<br>'
+            f'<span class="todo">Save it as <code>tutorial/counter/screenshots/shot{n}.png</code> (screenshot) or '
+            f'<code>shot{n}.jpg</code> (phone photo); add <code>shot{n}b.jpg</code> for a second picture. Then rebuild.</span></div>')
 
 
 def rpt(name):
@@ -134,7 +149,7 @@ def main():
         body = body.replace(f"<!--SHOT {n}-->", shot(n))
 
     (HERE / "tutorial.html").write_text(head + "\n" + body + "\n</body></html>\n", encoding="utf-8")
-    missing = [n for n in SHOTS if not (find(f"shot{n}") or (n == 5 and find("shot5a")))]
+    missing = [n for n in SHOTS if not shot_files(n)]
     print("tutorial/counter/tutorial.html written.")
     print("  btn_counter.v:", "SKELETON (fill the TODOs)" if skeleton else "filled")
     print("  Vivado reports:", "found" if rpt("utilization.rpt") else "missing (run build.tcl)")
