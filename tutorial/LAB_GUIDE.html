@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab guide: FPGA usage tutorial (button counter)</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm;
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt sans-serif; color: #666; } }
+  body { font: 10.5pt/1.45 "Segoe UI", "DejaVu Sans", Arial, sans-serif; color: #1a1a1a; max-width: 820px; margin: 0 auto; padding: 0 12px; }
+  h1 { font-size: 19pt; margin: 6px 0 2px; }
+  h2 { font-size: 13pt; margin: 18px 0 6px; padding-top: 6px; border-top: 2px solid #1a1a1a; break-after: avoid; }
+  h2 .t { float: right; font-size: 9.5pt; font-weight: normal; color: #555; padding-top: 3px; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  code, .k { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 9.5pt; background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
+  .k { font-family: inherit; font-weight: 600; background: #eaf0fb; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 7px 9px; font: 9pt/1.4 Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; margin: 4px 0 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 9.8pt; break-inside: avoid; }
+  th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  ol, ul { margin: 4px 0 8px; padding-left: 22px; }
+  li { margin: 2px 0; }
+  ul.check { list-style: none; padding-left: 4px; }
+  ul.check li::before { content: "\2610"; font-size: 12pt; margin-right: 7px; }
+  .cam { background: #fff4d6; border-left: 4px solid #e0a100; padding: 5px 9px; margin: 6px 0 10px; break-inside: avoid; }
+  .cam b:first-child { color: #8a5a00; }
+  .warn { background: #fde8e8; border-left: 4px solid #c62828; padding: 5px 9px; margin: 6px 0 10px; break-inside: avoid; }
+  .ok { background: #e7f5e9; border-left: 4px solid #2e7d32; padding: 5px 9px; margin: 6px 0 10px; break-inside: avoid; }
+  .top { display: flex; gap: 12px; flex-wrap: wrap; font-size: 9.8pt; color: #333; }
+  .top span { background: #f1f1f1; padding: 2px 8px; border-radius: 10px; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Lab guide: FPGA usage tutorial (button counter)</h1>
+<div class="top">
+  <span>Board: Nexys A7-100T</span><span>Design: <code>tutorial/counter/</code></span>
+  <span>Lab time: about 60 min</span><span>Due: end of Wed 16 Dec (Thu 12:00 AM)</span>
+</div>
+<p>Follow the steps in order. A <b>yellow box</b> means: take a picture or video now. Tick each box as you go.</p>
+
+<table>
+<tr><th>Part</th><th>Where</th><th>Time</th><th>You get</th></tr>
+<tr><td>0. Prepare</td><td>Home, before the lab</td><td>30 min</td><td>Code that passes the testbench</td></tr>
+<tr><td>1. Set up</td><td>Lab</td><td>5 min</td><td>Board on, project folder on the PC</td></tr>
+<tr><td>2. Vivado project</td><td>Lab</td><td>10 min</td><td>Screenshot 2</td></tr>
+<tr><td>3. Bitstream</td><td>Lab</td><td>10 min</td><td>Screenshot 3, <code>.bit</code> file</td></tr>
+<tr><td>4. Reports</td><td>Lab</td><td>5 min</td><td><code>out/*.rpt</code> (the numbers for the tutorial)</td></tr>
+<tr><td>5. Program</td><td>Lab</td><td>3 min</td><td>Screenshot 4</td></tr>
+<tr><td>6. Verify</td><td>Lab</td><td>5 min</td><td>Photos 1, 5a, 5b</td></tr>
+<tr><td>7. Video</td><td>Lab</td><td>10 min</td><td>7 short clips</td></tr>
+<tr><td>8. Tutorial A (backup)</td><td>Lab, if time</td><td>10 min</td><td>Backup photos and clip</td></tr>
+<tr><td>9. Before you leave</td><td>Lab</td><td>2 min</td><td>Everything copied</td></tr>
+<tr><td>10. Finish</td><td>Home</td><td>40 min</td><td>Voice-over, final PDF, submit</td></tr>
+</table>
+
+<h2>0. Prepare at home <span class="t">before the lab</span></h2>
+<ol>
+<li>Open <code>tutorial/counter/btn_counter.v</code>. Fill the 5 TODOs yourself. Change each <code>// TODO</code> line into a normal comment.</li>
+<li>Run the testbench:
+<pre>iverilog -g2005 -Wall -o build/sim tutorial/counter/tb_btn_counter.v tutorial/counter/btn_counter.v rtl/debounce.v
+vvp build/sim</pre>
+You must see <code>tb_btn_counter: PASS</code>. If you see FAIL, fix it first. You can paste the output to Claude for a review.</li>
+<li>Commit and push your filled <code>btn_counter.v</code>. Claude can then make the simulation figures and the simulation video (<code>make_media.js</code>).</li>
+<li>If you have Vivado on your own PC, you can do Parts 2–4 at home. Then the lab is only Parts 5–9.</li>
+</ol>
+<h3>Bring to the lab</h3>
+<ul class="check">
+<li>USB stick with the <b>whole</b> <code>mnist-fpga</code> folder (28 MB). The build needs <code>rtl/debounce.v</code> too.</li>
+<li>Micro-USB cable (the lab usually has one, but bring yours)</li>
+<li>Phone: charged, at least 2 GB free</li>
+<li>Something to hold the phone still: a small stand, or a stack of books</li>
+<li>This guide (printed or on your phone)</li>
+</ul>
+
+<h2>1. Set up the board and PC <span class="t">5 min</span></h2>
+<ol>
+<li>Copy the <code>mnist-fpga</code> folder to the lab PC, e.g. <code>D:\mnist-fpga</code>. <b>No spaces</b> in the path.</li>
+<li>Board: power jumper <span class="k">JP3</span> on <span class="k">USB</span>. Connect the micro-USB cable to the <span class="k">PROG/UART</span> port.</li>
+<li>Slide the <span class="k">POWER</span> switch on. The red power LED lights. (A demo program may run; that is normal.)</li>
+<li>Set all switches down. Set <span class="k">SW0</span> up (debounce on).</li>
+</ol>
+
+<h2>2. Create the Vivado project <span class="t">10 min</span></h2>
+<ol>
+<li>Open Vivado → <span class="k">Create Project</span> → Next. Name: <code>btn_counter</code>. Location: <code>D:\vivado_btn</code> (no spaces). Next.</li>
+<li><span class="k">RTL Project</span>. Next.</li>
+<li><span class="k">Add Files</span> → add <code>tutorial\counter\btn_counter.v</code> and <code>rtl\debounce.v</code>. Target language: <b>Verilog</b>. Next.</li>
+<li><span class="k">Add Files</span> (constraints) → <code>tutorial\counter\btn_counter.xdc</code>. Next.</li>
+<li>Default Part → search <code>xc7a100tcsg324-1</code> → select it. Next → <span class="k">Finish</span>.</li>
+<li>In <span class="k">Sources</span>, <code>btn_counter</code> must be <b>bold</b> (the top module). Click the <b>&gt;</b> arrow to show <code>u_db : debounce</code> under it. Open <b>Constraints</b> to show the <code>.xdc</code>.<br>
+If another file is bold: right-click <code>btn_counter</code> → <span class="k">Set as Top</span>.</li>
+</ol>
+<div class="cam"><b>Screenshot 2.</b> The Sources panel: <code>btn_counter</code> bold, <code>u_db : debounce</code> under it, <code>btn_counter.xdc</code> under Constraints.
+Windows: <span class="k">Win + Shift + S</span>, select the area, then paste into Paint and save as <code>shot2.png</code>. Use a real screenshot, not a phone photo of the screen.</div>
+
+<h2>3. Synthesis, implementation and bitstream <span class="t">10 min</span></h2>
+<ol>
+<li>Flow Navigator (left) → <span class="k">Generate Bitstream</span>. Click <b>Yes</b> to run synthesis and implementation first. Click OK.</li>
+<li>Wait. The top-right corner shows the progress (about 3–6 min).</li>
+<li>When the dialog <b>"Bitstream Generation successfully completed"</b> appears, take the screenshot below, then click <b>Cancel</b>.</li>
+<li>Open the <span class="k">Project Summary</span> tab. Check: <b>WNS</b> is <b>positive</b> (timing met), and there are no red errors in the Messages tab. Critical warnings about unused pins can be ignored; errors cannot.</li>
+</ol>
+<div class="cam"><b>Screenshot 3.</b> The Project Summary showing <b>Utilization</b> and <b>Timing (WNS)</b>. Or the "successfully completed" dialog. Save as <code>shot3.png</code>.</div>
+
+<h2>4. Make the report files <span class="t">5 min</span></h2>
+<p>The tutorial reads its numbers (LUTs, flip-flops, WNS, DRC) from text reports in <code>tutorial/counter/out/</code>. <code>build.tcl</code> makes them. Do <b>one</b> of these:</p>
+<table>
+<tr><th>Option A: Vivado Tcl Shell (best)</th><th>Option B: inside the Vivado window</th></tr>
+<tr><td>Start menu → <b>Vivado 2026.1 Tcl Shell</b>. Type:
+<pre>cd D:/mnist-fpga/tutorial/counter
+vivado -mode batch -source build.tcl</pre></td>
+<td><span class="k">File → Close Project</span> first. Then in the <b>Tcl Console</b> at the bottom, type:
+<pre>cd D:/mnist-fpga/tutorial/counter
+source build.tcl</pre></td></tr>
+</table>
+<p>Use forward slashes <code>/</code> in the path. It takes about 3 minutes. Then check that <code>tutorial\counter\out\</code> holds these 5 files:
+<code>utilization.rpt</code>, <code>timing_summary.rpt</code>, <code>io.rpt</code>, <code>drc.rpt</code>, <code>btn_counter.bit</code>.</p>
+<div class="ok">If you closed the project in Option B, open it again (<span class="k">File → Open Recent</span>) for Part 5.</div>
+
+<h2>5. Program the FPGA <span class="t">3 min</span></h2>
+<ol>
+<li>Flow Navigator → <span class="k">Open Hardware Manager</span> → <span class="k">Open Target</span> → <span class="k">Auto Connect</span>.</li>
+<li><code>xc7a100t_0</code> appears in the Hardware panel.</li>
+<li>Right-click <code>xc7a100t_0</code> → <span class="k">Program Device</span>. The bitstream file is filled in (the <code>.runs/impl_1/btn_counter.bit</code> file, or choose <code>out/btn_counter.bit</code>; both are the same design). Click <span class="k">Program</span>.</li>
+<li>After a few seconds the green <span class="k">DONE</span> LED on the board lights, and the rightmost digit shows <b>0</b>.</li>
+</ol>
+<div class="cam"><b>Screenshot 4.</b> Hardware Manager with <code>xc7a100t_0</code> showing <b>Programmed</b>. Save as <code>shot4.png</code>.</div>
+<div class="warn">The FPGA forgets the design when the power goes off. If you switch the board off, program it again before you continue.</div>
+
+<h2>6. Verify on the board <span class="t">5 min</span></h2>
+<p>Do each row in order. Write ✔ or ✘ in the last column. Your tutorial's verify table must match what you saw.</p>
+<table>
+<tr><th>#</th><th>Action</th><th>Expected display</th><th>Expected LD3–LD0</th><th>✔/✘</th></tr>
+<tr><td>1</td><td>Press <span class="k">CPU RESET</span></td><td>0</td><td>all off</td><td></td></tr>
+<tr><td>2</td><td>SW0 <b>up</b>. Press BTNC 3 times, slowly</td><td>1, 2, 3</td><td>0001, 0010, 0011</td><td></td></tr>
+<tr><td>3</td><td>Hold BTNC down for 2 seconds</td><td>+1 only (counts the press, not the time)</td><td>0100</td><td></td></tr>
+<tr><td>4</td><td>Press BTNC until F, then once more</td><td>… E, F, 0 (wraps around)</td><td>1111 → 0000</td><td></td></tr>
+<tr><td>5</td><td>SW0 <b>down</b>. Press BTNC 10 times quickly</td><td>often jumps by 2 or more</td><td>follows the display</td><td></td></tr>
+<tr><td>6</td><td>SW0 <b>up</b>. Reset, then press 10 times</td><td>exactly A (= 10)</td><td>1010</td><td></td></tr>
+</table>
+<p><b>Row 5 depends on your button.</b> Some buttons are clean. Press lightly and quickly; try 20 presses. If it never jumps, write that honestly in the tutorial: "this button bounced only a little; in the simulation one press counted 4 times."</p>
+<div class="cam"><b>Photos 1, 5a, 5b</b> (phone, landscape, flash <b>off</b>, tilt a little so the display has no glare):<br>
+<b>shot1.jpg</b> – SW0 up, after 3 presses: display <b>3</b>, LD1 and LD0 on. Show the whole board.<br>
+<b>shot5a.jpg</b> – SW0 up, after an exact count (row 6, display <b>A</b>). Close-up of display, LEDs and SW0.<br>
+<b>shot5b.jpg</b> – SW0 down, just after a press that jumped. Close-up.</div>
+
+<h2>7. Record the board video <span class="t">10 min</span></h2>
+<p><b>Phone settings:</b> landscape, <b>1080p 30 fps</b> (not 4K), flash off. Put the phone on the stand, 25–35 cm above the board. Tap and hold the display on the screen to lock focus. The lab noise does not matter: your voice-over replaces it later. Record each shot as a <b>separate clip</b>, and take each one twice.</p>
+<table>
+<tr><th>Clip</th><th>Show</th><th>Length</th><th>Say later (voice-over)</th></tr>
+<tr><td>1</td><td>Whole board; slide POWER on</td><td>3 s</td><td>"This is a debounced button counter on the Nexys A7 board."</td></tr>
+<tr><td>2</td><td>Vivado: Program Device → then the board's DONE LED lights (film the screen, then the board)</td><td>6 s</td><td>"I program the FPGA from Vivado. The DONE light shows it is ready."</td></tr>
+<tr><td>3</td><td>SW0 up; press BTNC slowly 3 times → 1, 2, 3</td><td>8 s</td><td>"With switch zero up, the debounce is on. Each press adds exactly one."</td></tr>
+<tr><td>4</td><td>SW0 down; press several times → count jumps</td><td>8 s</td><td>"With switch zero down, the debounce is off. The button bounces, so one press counts many times."</td></tr>
+<tr><td>5</td><td>SW0 up; reset; press 10 times → A</td><td>10 s</td><td>"With debounce on again, ten presses give exactly ten, shown as A."</td></tr>
+<tr><td>6</td><td>Press CPU RESET → 0, LEDs off</td><td>4 s</td><td>"The red reset button sets the count back to zero."</td></tr>
+<tr><td>7</td><td>Close-up of the display and LEDs, still</td><td>4 s</td><td>"The same debounce module starts the digit recogniser in my group's project."</td></tr>
+</table>
+<p>Keep your fingers away from the display, and press the button from the side, so the camera can see the digit.</p>
+
+<h2>8. Tutorial A, as a backup <span class="t">10 min, only if time</span></h2>
+<p>This is the switches → hex digit design. The bitstream is already made: <code>tutorial/out/sw_display.bit</code>.</p>
+<ol>
+<li>Hardware Manager → right-click <code>xc7a100t_0</code> → Program Device → choose <code>tutorial/out/sw_display.bit</code> → Program.</li>
+<li>Set SW3–SW0 to <code>0101</code> → display shows <b>5</b>. <code>1010</code> → <b>A</b>. <code>1011</code> → <b>b</b>. <code>1111</code> → <b>F</b>.</li>
+</ol>
+<div class="cam"><b>Backup photos:</b> switches <code>1010</code> showing <b>A</b> (whole board), and <code>0101</code> showing <b>5</b>. <b>Backup clip:</b> 10–15 s, flip the switches slowly through a few values.</div>
+
+<h2>9. Before you leave the lab <span class="t">2 min</span></h2>
+<ul class="check">
+<li><code>tutorial\counter\out\</code> has 4 <code>.rpt</code> files and <code>btn_counter.bit</code> → copy the <code>out</code> folder to your USB stick</li>
+<li><code>shot2.png</code>, <code>shot3.png</code>, <code>shot4.png</code> → on your USB stick</li>
+<li><code>shot1.jpg</code>, <code>shot5a.jpg</code>, <code>shot5b.jpg</code> on your phone. Open each one: sharp, no glare, digit readable</li>
+<li>7 video clips on your phone. Play each one: digit readable, button press visible</li>
+<li>Board off, cable back, lab PC copy deleted if the lab asks for that</li>
+</ul>
+
+<h2>10. Finish at home <span class="t">about 40 min</span></h2>
+<ol>
+<li><b>Put the files in place</b> in your <code>mnist-fpga</code> folder:
+<table>
+<tr><th>File</th><th>Goes to</th></tr>
+<tr><td><code>shot1.jpg shot2.png shot3.png shot4.png shot5a.jpg shot5b.jpg</code></td><td><code>tutorial/counter/screenshots/</code></td></tr>
+<tr><td><code>utilization.rpt timing_summary.rpt io.rpt drc.rpt btn_counter.bit</code></td><td><code>tutorial/counter/out/</code></td></tr>
+</table></li>
+<li><b>Record your voice</b> in a quiet room. Phone 20–30 cm from your mouth. Stay silent for 3 seconds first. Read the 7 lines from Part 7, with 1 second of silence between them.</li>
+<li><b>Make the board video</b> (30–45 s, under 10 MB). Choose one:
+  <ul>
+  <li><b>Claude does it:</b> put the clips and the voice file in <code>tutorial/counter/raw/</code> (each file under 50 MB), commit, push, and ask. Claude cleans the voice, lowers the lab noise, adds short captions and saves <code>tutorial/counter/media/btn_counter_board.mp4</code>.</li>
+  <li><b>You do it:</b> a phone editor (e.g. CapCut or InShot): put the clips in order, mute their sound, add your voice, export at 720p. Save as <code>tutorial/counter/media/btn_counter_board.mp4</code>.</li>
+  </ul></li>
+<li><b>Author line:</b> in <code>tutorial/counter/body.html</code> (line 8), replace <code>[your name and index number]</code> with your name and index number.</li>
+<li><b>Check the text.</b> Read the whole tutorial. Make the verify table match what you saw in Part 6. Rewrite any sentence you could not explain in your own words.</li>
+<li><b>Build the tutorial:</b>
+<pre>python3 tutorial/counter/tools/build_tutorial.py</pre>
+It must print <code>screenshots missing: none</code> and find the board clip.</li>
+<li><b>Make the PDF:</b> open <code>tutorial/counter/tutorial.html</code> in Chrome → Print → Save as PDF → More settings: Margins <b>Default</b>, Background graphics <b>on</b>.</li>
+<li><b>Submit</b> before the deadline: the PDF, the board video (or its link) and anything else the brief asks for. Keep the simulation video <code>media/btn_counter_simulation.mp4</code> as an extra.</li>
+</ol>
+
+<h2>If something goes wrong in the lab</h2>
+<table>
+<tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Auto Connect finds no device</td><td>Board off, charge-only cable, or no driver</td><td>Power on; try another cable and USB port; close and reopen Hardware Manager. Ask the lab staff if the cable driver is missing.</td></tr>
+<tr><td>"Part not found" when creating the project</td><td>Artix-7 not installed in this Vivado</td><td>Use another lab PC, or ask the staff</td></tr>
+<tr><td>Synthesis error: <code>debounce</code> not found</td><td><code>rtl/debounce.v</code> not added</td><td>Add Sources → add <code>rtl/debounce.v</code></td></tr>
+<tr><td>Error: port has no pin (<code>UCIO-1</code> / <code>NSTD-1</code> in DRC)</td><td>A port name in the <code>.v</code> does not match the <code>.xdc</code></td><td>Do not rename ports. Compare the names with <code>btn_counter.xdc</code></td></tr>
+<tr><td>Display shows nothing after programming</td><td>DONE LED off, or <code>AN</code>/<code>SEG</code> logic wrong</td><td>Check DONE is on; program again. Check <code>AN = 8'b1111_1110</code> (active-low)</td></tr>
+<tr><td>All 8 digits light up</td><td><code>AN</code> is all 0</td><td>Only AN0 should be 0</td></tr>
+<tr><td>Segments look upside down or wrong</td><td>Patterns written active-high</td><td>0 = segment on; copy the table from <code>sw_display.v</code></td></tr>
+<tr><td>Count jumps even with SW0 up</td><td>Debounce wait too short in the top module</td><td><code>DEBOUNCE_CYCLES</code> must stay <code>20'd1_000_000</code> in <code>btn_counter.v</code></td></tr>
+<tr><td>Count never changes</td><td>Reset logic inverted (always in reset)</td><td>Reset when <code>CPU_RESETN == 0</code></td></tr>
+<tr><td>WNS is negative</td><td>Should not happen for this small design</td><td>Check <code>create_clock -period 10</code> is in the <code>.xdc</code>; take a screenshot and ask</td></tr>
+<tr><td><code>build.tcl</code>: "couldn't read file"</td><td>Wrong folder</td><td><code>cd</code> into <code>tutorial/counter</code> first; use <code>/</code> not <code>\</code></td></tr>
+</table>
+
+</body>
+</html>
