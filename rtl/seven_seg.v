@@ -23,7 +23,6 @@ module seven_seg #(
     localparam [4:0] SYM_DASH  = 5'd10;
     localparam [4:0] SYM_T     = 5'd11;
     localparam [4:0] SYM_P     = 5'd12;
-    localparam [4:0] SYM_BLANK = 5'd15;
 
     reg [REFRESH_MSB:0] refresh_cnt;
 
@@ -45,47 +44,18 @@ module seven_seg #(
 
     reg [4:0] sym;
 
+    // Light one digit at a time (active-low): digit_sel = 7 is the leftmost.
     always @(*) begin
-        an  = 8'b1111_1111;
-        sym = SYM_BLANK;
+        an = ~(8'b0000_0001 << digit_sel);
 
         case (digit_sel)
-            3'd7: begin
-                an  = 8'b0111_1111;
-                sym = draw_mode ? SYM_DASH : {1'b0, img_tens};
-            end
-            3'd6: begin
-                an  = 8'b1011_1111;
-                sym = draw_mode ? SYM_DASH : {1'b0, img_ones};
-            end
-            3'd5: begin
-                an  = 8'b1101_1111;
-                sym = SYM_DASH;
-            end
-            3'd4: begin
-                an  = 8'b1110_1111;
-                sym = SYM_T;
-            end
-            3'd3: begin
-                an  = 8'b1111_0111;
-                sym = draw_mode ? SYM_DASH : {1'b0, true_label};
-            end
-            3'd2: begin
-                an  = 8'b1111_1011;
-                sym = SYM_DASH;
-            end
-            3'd1: begin
-                an  = 8'b1111_1101;
-                sym = SYM_P;
-            end
-            3'd0: begin
-                an  = 8'b1111_1110;
-                sym = pred_valid ? {1'b0, pred_digit} : SYM_DASH;
-            end
-            default: begin
-                an  = 8'b1111_1111;
-                sym = SYM_BLANK;
-            end
+            3'd7:       sym = draw_mode ? SYM_DASH : {1'b0, img_tens};
+            3'd6:       sym = draw_mode ? SYM_DASH : {1'b0, img_ones};
+            3'd5, 3'd2: sym = SYM_DASH;
+            3'd4:       sym = SYM_T;
+            3'd3:       sym = draw_mode ? SYM_DASH : {1'b0, true_label};
+            3'd1:       sym = SYM_P;
+            default:    sym = pred_valid ? {1'b0, pred_digit} : SYM_DASH;  // digit 0
         endcase
     end
 

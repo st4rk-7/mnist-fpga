@@ -1,6 +1,6 @@
 import csv
 
-from common import DATA, read_hex
+from common import DATA
 
 
 def write_csv(name, headings, rows):
@@ -81,38 +81,6 @@ def main():
         [f"score_{i}" for i in range(10)]
         + ["expected_digit"],
         argmax_rows
-    )
-
-    weights = read_hex(
-        DATA / "weights.hex", 8
-    )
-
-    biases = read_hex(
-        DATA / "biases.hex", 16
-    )
-
-    pixels = read_hex(
-        DATA / "images.hex", 8,
-        signed=False
-    )
-
-    accumulator = int(biases[0])
-    rows = []
-
-    for i in range(784):
-        weight = int(weights[i])
-        pixel = int(pixels[i])
-
-        accumulator += weight * pixel
-
-        rows.append((
-            i, weight, pixel, accumulator
-        ))
-
-    write_csv(
-        "mac_784_example.csv",
-        ["index", "weight", "pixel", "expected_acc"],
-        rows
     )
 
     print("PASS: Test vectors created")

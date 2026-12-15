@@ -128,21 +128,10 @@ hardware matched my model bit for bit on all 16 images.</p></div>
 <td>picks 16 images, writes all <code>.hex</code> files</td>
 <td><code>data/*.hex</code></td>
 </tr>
-<tr class="even">
-<td><code>check_exports.py</code></td>
-<td>re-reads the <code>.hex</code> files and checks line counts, ranges,
-answers</td>
-<td>PASS/FAIL</td>
-</tr>
 <tr class="odd">
 <td><code>block_vectors.py</code></td>
 <td>test vectors for the MAC, ReLU and argmax testbenches</td>
 <td><code>data/*_vectors.csv</code></td>
-</tr>
-<tr class="even">
-<td><code>compare_trace.py</code></td>
-<td>compares a hardware trace with the expected values</td>
-<td>PASS/FAIL</td>
 </tr>
 <tr class="odd">
 <td><code>accuracy.py</code></td>
@@ -157,7 +146,7 @@ answers</td>
 </tbody>
 </table></div>
 <p>Run order:</p>
-<pre><code>train.py → quantize.py → golden.py → export_hex.py → check_exports.py</code></pre>
+<pre><code>train.py → quantize.py → golden.py → export_hex.py</code></pre>
 
 <h2 id="training-train.py">3. Training (<code>train.py</code>)</h2>
 <div class="scroll"><table>

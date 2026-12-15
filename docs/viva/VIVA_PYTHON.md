@@ -15,15 +15,13 @@
 | `quantize.py` | float → integers, searches the scales | `data/quant_model.npz` |
 | `golden.py` | exact integer model (the reference) | prints hidden values, scores, digit |
 | `export_hex.py` | picks 16 images, writes all `.hex` files | `data/*.hex` |
-| `check_exports.py` | re-reads the `.hex` files and checks line counts, ranges, answers | PASS/FAIL |
 | `block_vectors.py` | test vectors for the MAC, ReLU and argmax testbenches | `data/*_vectors.csv` |
-| `compare_trace.py` | compares a hardware trace with the expected values | PASS/FAIL |
 | `accuracy.py` | accuracy of the exact FPGA weights on 10,000 images | 96.80 % |
 | `draw_ui.py` | drawing program; sends the image over UART, shows the reply | — |
 
 Run order:
 ```
-train.py → quantize.py → golden.py → export_hex.py → check_exports.py
+train.py → quantize.py → golden.py → export_hex.py
 ```
 
 ---

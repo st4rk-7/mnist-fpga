@@ -33,7 +33,6 @@ module nexys_top #(
 );
 
     wire        btn_pulse;
-    wire        btn_clean_unused;
     wire [3:0]  digit;
     wire        busy;
     wire        done;
@@ -64,7 +63,7 @@ module nexys_top #(
         .clk       (CLK100MHZ),
         .rst_n     (CPU_RESETN),
         .btn_in    (BTNC),
-        .btn_clean (btn_clean_unused),
+        .btn_clean (),
         .btn_pulse (btn_pulse)
     );
 

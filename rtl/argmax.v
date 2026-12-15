@@ -13,7 +13,7 @@ module argmax (
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            // TODO 1: Reset max_idx to 0 and max_score to lowest possible 24-bit signed number (24'sh800000)
+            // Start from the most negative 24-bit number.
             max_idx   <= 4'd0;
             max_score <= 24'sh800000;
         end else if (valid) begin

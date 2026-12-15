@@ -19,7 +19,6 @@
     // Synchronous reset allows Vivado to pack the MAC into a DSP48E1 slice
     always @(posedge clk) begin
         if (!rst_n) begin
-            // TODO 1: Reset acc to 0
             acc <= 24'sd0;
         end else if (load_bias) begin
             // Sign-extend 16-bit bias to 24 bits

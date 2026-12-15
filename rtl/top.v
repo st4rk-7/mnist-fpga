@@ -7,7 +7,7 @@ module top (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        start,
-    input  wire [3:0]  img_sel,     // which test image (0..15)
+    input  wire [3:0]  img_sel,     // which test image (0..15); 0 in draw mode
     input  wire [13:0] vga_addr,    // port B address from VGA controller
     output wire [7:0]  vga_pixel,   // port B pixel data (0..127)
     input  wire        draw_mode,   // 1 = use the image drawn on the laptop
@@ -49,14 +49,11 @@ module top (
     wire [7:0]  rom_px, rom_vga;    // stored test images (rom_image)
     wire [7:0]  draw_px, draw_vga;  // image drawn on the laptop (draw_ram)
 
-    // Drawn image always sits at address 0..783, so run it as "image 0".
-    wire [3:0]  ctrl_img_sel = draw_mode ? 4'd0 : img_sel;
-
     // ---------------------------------------------------------------
     // CONTROL + MEMORY (Control's modules - plumbing, wired for you)
     // ---------------------------------------------------------------
     controller u_ctrl (
-        .clk(clk), .rst_n(rst_n), .start(start), .img_sel(ctrl_img_sel),
+        .clk(clk), .rst_n(rst_n), .start(start), .img_sel(img_sel),
         .layer(layer), .w_addr(w_addr), .b_addr(b_addr), .px_addr(px_addr),
         .h_addr(h_addr), .h_we(h_we), .load_bias(load_bias), .acc_en(acc_en),
         .score_valid(score_valid), .out_idx(out_idx), .busy(busy), .done(done)

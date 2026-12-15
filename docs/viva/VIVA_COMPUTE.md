@@ -191,11 +191,11 @@ $$
 
 | Testbench | Vectors | What it checks |
 |---|---|---|
-| `tb_mac` | `data/mac_vectors.csv`, `mac_784_example.csv` (from `block_vectors.py`) | bias load, signed products, a full 784-term sum, extreme values (bias −32,768 with 127 × 127; bias 32,767 with −127 × 127) |
+| `tb_mac` | `data/mac_vectors.csv` (from `block_vectors.py`) | bias load, signed products, a full 784-term sum, extreme values (bias −32,768 with 127 × 127; bias 32,767 with −127 × 127) |
 | `tb_relu_clip` | `relu_vectors.csv` | −5000 → 0, −1 → 0, 0 → 0, 2047 → 0, 2048 → 1, 100,000 → 48, 300,000 → 127 |
 | `tb_argmax` | `argmax_vectors.csv` | normal maximum (→ 1), all-negative scores (→ 4), a 3-way tie 5,5,5 (→ 0, the lower index) |
 
-Script: `./run_compute_tests.sh`. Each prints PASS or FAIL by itself.
+Script: `./run_tests.sh` (runs every testbench). Each prints PASS or FAIL by itself.
 
 The clip starts exactly here (good to know, not in the vectors):
 

@@ -368,7 +368,7 @@ DSP's A/B input registers. That adds one pipeline stage, so
 <tbody>
 <tr class="odd">
 <td><code>tb_mac</code></td>
-<td><code>data/mac_vectors.csv</code>, <code>mac_784_example.csv</code>
+<td><code>data/mac_vectors.csv</code>
 (from <code>block_vectors.py</code>)</td>
 <td>bias load, signed products, a full 784-term sum, extreme values
 (bias −32,768 with 127 × 127; bias 32,767 with −127 × 127)</td>
@@ -387,7 +387,7 @@ DSP's A/B input registers. That adds one pipeline stage, so
 </tr>
 </tbody>
 </table></div>
-<p>Script: <code>./run_compute_tests.sh</code>. Each prints PASS or FAIL
+<p>Script: <code>./run_tests.sh</code>. Each prints PASS or FAIL
 by itself.</p>
 <p>The clip starts exactly here (good to know, not in the vectors):</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">127</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2048</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">127</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">260</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">095</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">126</span></span></span></span></span></p>

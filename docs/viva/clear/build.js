@@ -297,15 +297,18 @@ end`,
       'Each state turns on the right control signals. Defaults first, so every output always has a value.',
       'Small decoder logic in LUTs (state → signals).'),
     card('5. Counter', 'verilog', `
-L1_MAC: if (input_count <= 10'd783) begin
-            input_count  <= input_count + 1'b1;
-            weight_count <= weight_count + 1'b1;
-        end`,
-      'Counts which pixel (0–783) and which weight (0–25,407) we are on.',
-      'A 10-bit and a 15-bit adder, each feeding its own register.'),
+L1_MAC, L2_MAC: begin
+    data_valid_d <= (input_count < n_inputs);    // n_inputs = 784 or 32
+    if (input_count < n_inputs) begin
+        input_count  <= input_count + 1'b1;
+        weight_count <= weight_count + 1'b1;
+    end
+end`,
+      'Counts which input (0–783, or 0–31 in layer 2) and which weight (0–25,407) we are on. When all inputs are sent, it stops counting for one extra “drain” clock that adds the last product.',
+      'A 10-bit and a 15-bit adder, each feeding its own register, + a comparator (input_count &lt; n_inputs).'),
     card('6. Image start address with no multiplier', 'verilog', `
-assign selected_image_base = (img_sel << 9) + (img_sel << 8) + (img_sel << 4);
-//                            k*512          + k*256          + k*16   = k*784`,
+image_base <= (img_sel << 9) + (img_sel << 8) + (img_sel << 4);
+//             k*512          + k*256          + k*16   = k*784`,
       'Image k starts at address k × 784. Because 784 = 512 + 256 + 16, we use shifts and adds.',
       'Shifts are only wires. Then 2 adders. No multiplier needed.'),
     card('7. A ROM (block RAM)', 'verilog', `
@@ -496,7 +499,9 @@ btn_pulse <= btn_clean & ~btn_prev;    // 1 only on the rising edge`,
     card('4. 7-segment: scan one digit at a time', 'verilog', `
 assign digit_sel = refresh_cnt[19:17];          // changes every 2^17 clocks
 case (digit_sel)
-    3'd0: begin an = 8'b1111_1110; sym = pred_digit; end   // rightmost on (shortened)
+an = ~(8'b0000_0001 << digit_sel);           // active-low: one digit on
+case (digit_sel)
+    3'd0: sym = pred_digit;                         // rightmost (shortened)
     ...
 endcase
 case (sym) 5'd0: seg = 7'b100_0000; ...  endcase           // active-low`,
