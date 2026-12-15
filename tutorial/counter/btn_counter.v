@@ -5,8 +5,8 @@
 //   SW0 = 0 : the raw button edge is used -> contact bounce can add 2, 3, 4 ... per press
 // LEDs LD3..LD0 show the same count in binary. CPU_RESETN sets the count back to 0.
 //
-// SKELETON: fill in the 5 TODOs. Keep the signal names below: the testbench and
-// the tutorial's waveform figure read clean_pulse, raw_pulse, step and count.
+// Keep the signal names below: the testbench and the tutorial's waveform figure
+// read clean_pulse, raw_pulse, step and count.
 module btn_counter #(
     parameter DEBOUNCE_CYCLES = 20'd1_000_000   // 10 ms at 100 MHz (testbench uses 4)
 ) (
@@ -50,30 +50,46 @@ module btn_counter #(
         end
     end
 
-    // TODO 1: raw_pulse is 1 for one clock when raw_s1 is 1 and raw_prev is 0
-    //         (same idea as btn_pulse in debounce.v).   -> 1 AND gate + 1 NOT gate
-    // assign raw_pulse = ...
+    // ---- Raw edge detector: 1 for one clock when the button goes 0 -> 1 ----
+    // Same idea as btn_pulse in debounce.v.            -> 1 NOT gate + 1 AND gate
+    assign raw_pulse = raw_s1 & ~raw_prev;
 
-    // TODO 2: step = clean_pulse when SW0 is 1, else raw_pulse.   -> a 2-to-1 MUX
-    // assign step = ...
+    // ---- Choose the path: SW0 = 1 debounced, SW0 = 0 raw ----   -> 2-to-1 MUX
+    assign step = SW0 ? clean_pulse : raw_pulse;
 
-    // TODO 3: the 4-bit counter. Synchronous reset to 0 when CPU_RESETN is 0;
-    //         otherwise add 1 when step is 1.   -> 4 flip-flops + a 4-bit adder
-    // always @(posedge CLK100MHZ) begin
-    //     ...
-    // end
+    // ---- 4-bit counter: sync reset to 0, +1 on every step pulse ----
+    //                                          -> 4 flip-flops + a 4-bit adder
+    always @(posedge CLK100MHZ) begin
+        if (!CPU_RESETN) count <= 4'd0;          // reset button pressed (active-low)
+        else if (step)   count <= count + 4'd1;  // F + 1 wraps to 0 (4 bits)
+    end
 
-    // TODO 4: LED shows count; only the rightmost digit on (AN0 = 0); DP off (1).
-    // assign LED = ...
-    // assign AN  = ...
-    // assign DP  = ...
+    // ---- Outputs that need no logic ----                    -> wires only
+    assign LED = count;            // LD3..LD0 = count in binary
+    assign AN  = 8'b1111_1110;     // only AN0 = 0 -> rightmost digit on
+    assign DP  = 1'b1;             // decimal point off (active-low)
 
-    // TODO 5: hex-to-7-segment decoder for count. Copy the case table from
-    //         tutorial/sw_display.v (change SW to count). Keep the default branch.
-    // always @(*) begin
-    //     case (count)
-    //         ...
-    //     endcase
-    // end
+    // ---- Hex -> 7-segment decoder (same table as sw_display.v) ----
+    // 0 = segment on. Bit order {CG,CF,CE,CD,CC,CB,CA}.   -> a few LUTs, no flip-flops
+    always @(*) begin
+        case (count)
+            4'h0: SEG = 7'b1000000;
+            4'h1: SEG = 7'b1111001;
+            4'h2: SEG = 7'b0100100;
+            4'h3: SEG = 7'b0110000;
+            4'h4: SEG = 7'b0011001;
+            4'h5: SEG = 7'b0010010;
+            4'h6: SEG = 7'b0000010;
+            4'h7: SEG = 7'b1111000;
+            4'h8: SEG = 7'b0000000;
+            4'h9: SEG = 7'b0010000;
+            4'hA: SEG = 7'b0001000;
+            4'hB: SEG = 7'b0000011;
+            4'hC: SEG = 7'b1000110;
+            4'hD: SEG = 7'b0100001;
+            4'hE: SEG = 7'b0000110;
+            default: SEG = 7'b0001110;   // 4'hF; default also stops a latch
+        endcase
+    end
 
 endmodule

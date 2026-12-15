@@ -37,17 +37,17 @@
 <h1>Lab guide: FPGA usage tutorial (button counter)</h1>
 <div class="top">
   <span>Board: Nexys A7-100T</span><span>Design: <code>tutorial/counter/</code></span>
-  <span>Lab time: about 60 min</span><span>Due: end of Wed 16 Dec (Thu 12:00 AM)</span>
+  <span>Your laptop · lab time: about 30 min</span><span>Due: end of Wed 16 Dec (Thu 12:00 AM)</span>
 </div>
-<p>Follow the steps in order. A <b>yellow box</b> means: take a picture or video now. Tick each box as you go.</p>
+<p>You use <b>your own laptop</b>, so do Parts 0, 2, 3 and 4 at home. In the lab you only need Parts 1 and 5–9. Follow the steps in order. A <b>yellow box</b> means: take a picture or video now. Tick each box as you go.</p>
 
 <table>
 <tr><th>Part</th><th>Where</th><th>Time</th><th>You get</th></tr>
-<tr><td>0. Prepare</td><td>Home, before the lab</td><td>30 min</td><td>Code that passes the testbench</td></tr>
-<tr><td>1. Set up</td><td>Lab</td><td>5 min</td><td>Board on, project folder on the PC</td></tr>
-<tr><td>2. Vivado project</td><td>Lab</td><td>10 min</td><td>Screenshot 2</td></tr>
-<tr><td>3. Bitstream</td><td>Lab</td><td>10 min</td><td>Screenshot 3, <code>.bit</code> file</td></tr>
-<tr><td>4. Reports</td><td>Lab</td><td>5 min</td><td><code>out/*.rpt</code> (the numbers for the tutorial)</td></tr>
+<tr><td>0. Prepare</td><td>Home</td><td>15 min</td><td>Code checked, drivers ready</td></tr>
+<tr><td>1. Set up</td><td>Lab</td><td>3 min</td><td>Board connected to your laptop</td></tr>
+<tr><td>2. Vivado project</td><td><b>Home</b> (laptop)</td><td>10 min</td><td>Screenshot 2</td></tr>
+<tr><td>3. Bitstream</td><td><b>Home</b> (laptop)</td><td>10 min</td><td>Screenshot 3, <code>.bit</code> file</td></tr>
+<tr><td>4. Reports</td><td><b>Home</b> (laptop)</td><td>5 min</td><td><code>out/*.rpt</code> (the numbers for the tutorial)</td></tr>
 <tr><td>5. Program</td><td>Lab</td><td>3 min</td><td>Screenshot 4</td></tr>
 <tr><td>6. Verify</td><td>Lab</td><td>5 min</td><td>Photos 1, 5a, 5b</td></tr>
 <tr><td>7. Video</td><td>Lab</td><td>10 min</td><td>7 short clips</td></tr>
@@ -58,17 +58,18 @@
 
 <h2>0. Prepare at home <span class="t">before the lab</span></h2>
 <ol>
-<li>Open <code>tutorial/counter/btn_counter.v</code>. Fill the 5 TODOs yourself. Change each <code>// TODO</code> line into a normal comment.</li>
+<li>Pull the latest branch (<code>git pull</code>). Open <code>tutorial/counter/btn_counter.v</code> and read it. Make sure you can explain every line and the hardware it becomes.</li>
 <li>Run the testbench:
 <pre>iverilog -g2005 -Wall -o build/sim tutorial/counter/tb_btn_counter.v tutorial/counter/btn_counter.v rtl/debounce.v
 vvp build/sim</pre>
-You must see <code>tb_btn_counter: PASS</code>. If you see FAIL, fix it first. You can paste the output to Claude for a review.</li>
-<li>Commit and push your filled <code>btn_counter.v</code>. Claude can then make the simulation figures and the simulation video (<code>make_media.js</code>).</li>
-<li>If you have Vivado on your own PC, you can do Parts 2–4 at home. Then the lab is only Parts 5–9.</li>
+You must see <code>tb_btn_counter: PASS</code>. (The simulation figures and video are already made in <code>tutorial/counter/media/</code>.)</li>
+<li><b>Board drivers.</b> Vivado needs the USB cable drivers to see the board. If you ticked <b>Install Cable Drivers</b> when you installed Vivado, you are ready. If not, close Vivado and run, as Administrator:<br>
+<code>&lt;Vivado install folder&gt;\data\xicom\cable_drivers\nt64\install_drivers_wrapper.bat</code></li>
+<li><b>Do Parts 2, 3 and 4 now, at home.</b> Take Screenshots 2 and 3 at home.</li>
 </ol>
 <h3>Bring to the lab</h3>
 <ul class="check">
-<li>USB stick with the <b>whole</b> <code>mnist-fpga</code> folder (28 MB). The build needs <code>rtl/debounce.v</code> too.</li>
+<li>Your laptop, fully charged, plus its charger. Vivado project already built (Parts 2–4 done)</li>
 <li>Micro-USB cable (the lab usually has one, but bring yours)</li>
 <li>Phone: charged, at least 2 GB free</li>
 <li>Something to hold the phone still: a small stand, or a stack of books</li>
@@ -77,15 +78,15 @@ You must see <code>tb_btn_counter: PASS</code>. If you see FAIL, fix it first. Y
 
 <h2>1. Set up the board and PC <span class="t">5 min</span></h2>
 <ol>
-<li>Copy the <code>mnist-fpga</code> folder to the lab PC, e.g. <code>D:\mnist-fpga</code>. <b>No spaces</b> in the path.</li>
-<li>Board: power jumper <span class="k">JP3</span> on <span class="k">USB</span>. Connect the micro-USB cable to the <span class="k">PROG/UART</span> port.</li>
+<li>Open Vivado on your laptop, then open your <code>btn_counter</code> project (<span class="k">File → Open Recent</span>).</li>
+<li>Nexys A7 board: power jumper <span class="k">JP3</span> on <span class="k">USB</span>. Connect the micro-USB cable to the <span class="k">PROG/UART</span> port, and the other end to your laptop. Windows makes a "device connected" sound.</li>
 <li>Slide the <span class="k">POWER</span> switch on. The red power LED lights. (A demo program may run; that is normal.)</li>
 <li>Set all switches down. Set <span class="k">SW0</span> up (debounce on).</li>
 </ol>
 
-<h2>2. Create the Vivado project <span class="t">10 min</span></h2>
+<h2>2. Create the Vivado project <span class="t">10 min · at home</span></h2>
 <ol>
-<li>Open Vivado → <span class="k">Create Project</span> → Next. Name: <code>btn_counter</code>. Location: <code>D:\vivado_btn</code> (no spaces). Next.</li>
+<li>Open Vivado → <span class="k">Create Project</span> → Next. Name: <code>btn_counter</code>. Location: e.g. <code>D:\vivado_btn</code>. <b>No spaces</b> in any folder name. Next.</li>
 <li><span class="k">RTL Project</span>. Next.</li>
 <li><span class="k">Add Files</span> → add <code>tutorial\counter\btn_counter.v</code> and <code>rtl\debounce.v</code>. Target language: <b>Verilog</b>. Next.</li>
 <li><span class="k">Add Files</span> (constraints) → <code>tutorial\counter\btn_counter.xdc</code>. Next.</li>
@@ -96,7 +97,7 @@ If another file is bold: right-click <code>btn_counter</code> → <span class="k
 <div class="cam"><b>Screenshot 2.</b> The Sources panel: <code>btn_counter</code> bold, <code>u_db : debounce</code> under it, <code>btn_counter.xdc</code> under Constraints.
 Windows: <span class="k">Win + Shift + S</span>, select the area, then paste into Paint and save as <code>shot2.png</code>. Use a real screenshot, not a phone photo of the screen.</div>
 
-<h2>3. Synthesis, implementation and bitstream <span class="t">10 min</span></h2>
+<h2>3. Synthesis, implementation and bitstream <span class="t">10 min · at home</span></h2>
 <ol>
 <li>Flow Navigator (left) → <span class="k">Generate Bitstream</span>. Click <b>Yes</b> to run synthesis and implementation first. Click OK.</li>
 <li>Wait. The top-right corner shows the progress (about 3–6 min).</li>
@@ -105,7 +106,7 @@ Windows: <span class="k">Win + Shift + S</span>, select the area, then paste int
 </ol>
 <div class="cam"><b>Screenshot 3.</b> The Project Summary showing <b>Utilization</b> and <b>Timing (WNS)</b>. Or the "successfully completed" dialog. Save as <code>shot3.png</code>.</div>
 
-<h2>4. Make the report files <span class="t">5 min</span></h2>
+<h2>4. Make the report files <span class="t">5 min · at home</span></h2>
 <p>The tutorial reads its numbers (LUTs, flip-flops, WNS, DRC) from text reports in <code>tutorial/counter/out/</code>. <code>build.tcl</code> makes them. Do <b>one</b> of these:</p>
 <table>
 <tr><th>Option A: Vivado Tcl Shell (best)</th><th>Option B: inside the Vivado window</th></tr>
@@ -116,7 +117,7 @@ vivado -mode batch -source build.tcl</pre></td>
 <pre>cd D:/mnist-fpga/tutorial/counter
 source build.tcl</pre></td></tr>
 </table>
-<p>Use forward slashes <code>/</code> in the path. It takes about 3 minutes. Then check that <code>tutorial\counter\out\</code> holds these 5 files:
+<p>Change <code>D:/mnist-fpga</code> to where your folder really is. Use forward slashes <code>/</code> in the path. It takes about 3 minutes. Then check that <code>tutorial\counter\out\</code> holds these 5 files:
 <code>utilization.rpt</code>, <code>timing_summary.rpt</code>, <code>io.rpt</code>, <code>drc.rpt</code>, <code>btn_counter.bit</code>.</p>
 <div class="ok">If you closed the project in Option B, open it again (<span class="k">File → Open Recent</span>) for Part 5.</div>
 
@@ -171,11 +172,10 @@ source build.tcl</pre></td></tr>
 
 <h2>9. Before you leave the lab <span class="t">2 min</span></h2>
 <ul class="check">
-<li><code>tutorial\counter\out\</code> has 4 <code>.rpt</code> files and <code>btn_counter.bit</code> → copy the <code>out</code> folder to your USB stick</li>
-<li><code>shot2.png</code>, <code>shot3.png</code>, <code>shot4.png</code> → on your USB stick</li>
+<li><code>shot4.png</code> saved on your laptop (Screenshots 2 and 3 were taken at home)</li>
 <li><code>shot1.jpg</code>, <code>shot5a.jpg</code>, <code>shot5b.jpg</code> on your phone. Open each one: sharp, no glare, digit readable</li>
 <li>7 video clips on your phone. Play each one: digit readable, button press visible</li>
-<li>Board off, cable back, lab PC copy deleted if the lab asks for that</li>
+<li>Board off, board and cable returned</li>
 </ul>
 
 <h2>10. Finish at home <span class="t">about 40 min</span></h2>
@@ -204,8 +204,8 @@ It must print <code>screenshots missing: none</code> and find the board clip.</l
 <h2>If something goes wrong in the lab</h2>
 <table>
 <tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr>
-<tr><td>Auto Connect finds no device</td><td>Board off, charge-only cable, or no driver</td><td>Power on; try another cable and USB port; close and reopen Hardware Manager. Ask the lab staff if the cable driver is missing.</td></tr>
-<tr><td>"Part not found" when creating the project</td><td>Artix-7 not installed in this Vivado</td><td>Use another lab PC, or ask the staff</td></tr>
+<tr><td>Auto Connect finds no device</td><td>Board off, charge-only cable, or no cable driver on your laptop</td><td>Power on; try another cable and USB port; close and reopen Hardware Manager. Install the cable drivers (Part 0, step 3) and restart Vivado.</td></tr>
+<tr><td>"Part not found" when creating the project</td><td>Artix-7 devices not installed in your Vivado</td><td>Run the Vivado installer again → Add Design Tools or Devices → tick Artix-7 (do this at home)</td></tr>
 <tr><td>Synthesis error: <code>debounce</code> not found</td><td><code>rtl/debounce.v</code> not added</td><td>Add Sources → add <code>rtl/debounce.v</code></td></tr>
 <tr><td>Error: port has no pin (<code>UCIO-1</code> / <code>NSTD-1</code> in DRC)</td><td>A port name in the <code>.v</code> does not match the <code>.xdc</code></td><td>Do not rename ports. Compare the names with <code>btn_counter.xdc</code></td></tr>
 <tr><td>Display shows nothing after programming</td><td>DONE LED off, or <code>AN</code>/<code>SEG</code> logic wrong</td><td>Check DONE is on; program again. Check <code>AN = 8'b1111_1110</code> (active-low)</td></tr>

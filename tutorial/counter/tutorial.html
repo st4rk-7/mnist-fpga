@@ -41,7 +41,7 @@ figcaption { font-size: 8.8pt; color: #5b6170; margin-top: 4pt; }
 <tr><td>Time</td><td>About 45 minutes</td></tr>
 <tr><td>Author</td><td>[your name and index number]</td></tr>
 </table>
-<div class="note" style="background:#fde2dc"><b>Draft:</b> <code>btn_counter.v</code> is still the skeleton. Fill in its TODOs, run the testbench, then rebuild.</div>
+
 
 <h2><span class="n">0</span>What you will build</h2>
 <p>Each press of the centre button <span class="k">BTNC</span> adds 1 to a counter. The rightmost 7-segment digit shows the count in hex (0 → F, then back to 0). LEDs <span class="k">LD3–LD0</span> show the same count in binary. The red <span class="k">CPU RESET</span> button sets it back to 0.</p>
@@ -110,8 +110,8 @@ btn_pulse &lt;= btn_clean &amp; ~btn_prev;                  // 1 clock on the ri
 //   SW0 = 0 : the raw button edge is used -&gt; contact bounce can add 2, 3, 4 ... per press
 // LEDs LD3..LD0 show the same count in binary. CPU_RESETN sets the count back to 0.
 //
-// SKELETON: fill in the 5 TODOs. Keep the signal names below: the testbench and
-// the tutorial&#x27;s waveform figure read clean_pulse, raw_pulse, step and count.
+// Keep the signal names below: the testbench and the tutorial&#x27;s waveform figure
+// read clean_pulse, raw_pulse, step and count.
 module btn_counter #(
     parameter DEBOUNCE_CYCLES = 20&#x27;d1_000_000   // 10 ms at 100 MHz (testbench uses 4)
 ) (
@@ -155,31 +155,47 @@ module btn_counter #(
         end
     end
 
-    // TODO 1: raw_pulse is 1 for one clock when raw_s1 is 1 and raw_prev is 0
-    //         (same idea as btn_pulse in debounce.v).   -&gt; 1 AND gate + 1 NOT gate
-    // assign raw_pulse = ...
+    // ---- Raw edge detector: 1 for one clock when the button goes 0 -&gt; 1 ----
+    // Same idea as btn_pulse in debounce.v.            -&gt; 1 NOT gate + 1 AND gate
+    assign raw_pulse = raw_s1 &amp; ~raw_prev;
 
-    // TODO 2: step = clean_pulse when SW0 is 1, else raw_pulse.   -&gt; a 2-to-1 MUX
-    // assign step = ...
+    // ---- Choose the path: SW0 = 1 debounced, SW0 = 0 raw ----   -&gt; 2-to-1 MUX
+    assign step = SW0 ? clean_pulse : raw_pulse;
 
-    // TODO 3: the 4-bit counter. Synchronous reset to 0 when CPU_RESETN is 0;
-    //         otherwise add 1 when step is 1.   -&gt; 4 flip-flops + a 4-bit adder
-    // always @(posedge CLK100MHZ) begin
-    //     ...
-    // end
+    // ---- 4-bit counter: sync reset to 0, +1 on every step pulse ----
+    //                                          -&gt; 4 flip-flops + a 4-bit adder
+    always @(posedge CLK100MHZ) begin
+        if (!CPU_RESETN) count &lt;= 4&#x27;d0;          // reset button pressed (active-low)
+        else if (step)   count &lt;= count + 4&#x27;d1;  // F + 1 wraps to 0 (4 bits)
+    end
 
-    // TODO 4: LED shows count; only the rightmost digit on (AN0 = 0); DP off (1).
-    // assign LED = ...
-    // assign AN  = ...
-    // assign DP  = ...
+    // ---- Outputs that need no logic ----                    -&gt; wires only
+    assign LED = count;            // LD3..LD0 = count in binary
+    assign AN  = 8&#x27;b1111_1110;     // only AN0 = 0 -&gt; rightmost digit on
+    assign DP  = 1&#x27;b1;             // decimal point off (active-low)
 
-    // TODO 5: hex-to-7-segment decoder for count. Copy the case table from
-    //         tutorial/sw_display.v (change SW to count). Keep the default branch.
-    // always @(*) begin
-    //     case (count)
-    //         ...
-    //     endcase
-    // end
+    // ---- Hex -&gt; 7-segment decoder (same table as sw_display.v) ----
+    // 0 = segment on. Bit order {CG,CF,CE,CD,CC,CB,CA}.   -&gt; a few LUTs, no flip-flops
+    always @(*) begin
+        case (count)
+            4&#x27;h0: SEG = 7&#x27;b1000000;
+            4&#x27;h1: SEG = 7&#x27;b1111001;
+            4&#x27;h2: SEG = 7&#x27;b0100100;
+            4&#x27;h3: SEG = 7&#x27;b0110000;
+            4&#x27;h4: SEG = 7&#x27;b0011001;
+            4&#x27;h5: SEG = 7&#x27;b0010010;
+            4&#x27;h6: SEG = 7&#x27;b0000010;
+            4&#x27;h7: SEG = 7&#x27;b1111000;
+            4&#x27;h8: SEG = 7&#x27;b0000000;
+            4&#x27;h9: SEG = 7&#x27;b0010000;
+            4&#x27;hA: SEG = 7&#x27;b0001000;
+            4&#x27;hB: SEG = 7&#x27;b0000011;
+            4&#x27;hC: SEG = 7&#x27;b1000110;
+            4&#x27;hD: SEG = 7&#x27;b0100001;
+            4&#x27;hE: SEG = 7&#x27;b0000110;
+            default: SEG = 7&#x27;b0001110;   // 4&#x27;hF; default also stops a latch
+        endcase
+    end
 
 endmodule</pre>
 <table><tr><th>Code</th><th>Meaning</th><th>Hardware</th></tr>
@@ -196,9 +212,16 @@ endmodule</pre>
     tutorial/counter/btn_counter.v rtl/debounce.v
 vvp build/tb_btn</pre>
 <p class="lead">Our real result:</p>
-<div class="shot">Run <code>node tutorial/counter/tools/make_media.js</code> first.</div>
-
-
+<pre class="out">ok   after reset: count=0  LED=0000  SEG=1000000
+ok   debounced press 1: count=1  LED=0001  SEG=1111001
+ok   debounced press 2: count=2  LED=0010  SEG=0100100
+ok   debounced press 3: count=3  LED=0011  SEG=0110000
+ok   raw press: count jumped 3 -&gt; 7 (bounce counted 4 times)
+ok   raw press display: count=7  LED=0111  SEG=1111000
+ok   after CPU_RESETN: count=0  LED=0000  SEG=1000000
+tb_btn_counter: PASS</pre>
+<figure class="fig"><img src="media/waveform.png"><figcaption>Figure 1. Simulation waveform of two bouncy presses (from the testbench VCD). Left: SW0 = 0, every bounce (also on release) makes a <code>raw_pulse</code> and the count jumps 3 &rarr; 7. <code>clean_pulse</code> still fires once, but the MUX does not choose it. Right: SW0 = 1, the bounces are ignored and <code>clean_pulse</code> comes once, so the count goes up by exactly 1.</figcaption></figure>
+<figure class="fig"><img src="media/sim_frames.png"><figcaption>Figure 2. The same simulation drawn as the board (frames from the simulation video). The display and LEDs are drawn straight from the simulated <code>SEG</code> and <code>LED</code> outputs.</figcaption></figure>
 
 <h2><span class="n">4</span>Create the Vivado project</h2>
 <ol>
@@ -259,7 +282,7 @@ create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { C
 <p>Row 5 depends on your button. Some buttons are cleaner than others, so a few presses may still give +1. Press lightly and quickly. Over 10 presses you should see several jumps. Row 6 must never jump: that is the debounce working, and it is the same result as the simulation in Section 3.</p>
 <div class="shot"><b>Screenshot 5 &mdash; add yours here</b><br>Two board photos: SW0 up showing an exact count, and SW0 down after a press that jumped.<br><span class="todo">Save it as <code>tutorial/counter/screenshots/shot5.png</code>, then rebuild.</span></div>
 <h3>Video clips</h3>
-
+<p><b>Simulation clip (included):</b> <code>media/btn_counter_simulation.mp4</code>. It replays the testbench on a picture of the board: three debounced presses (+1 each), then one raw press that jumps, then reset. Every frame is drawn from the simulated signals.</p>
 <div class="shot"><b>Board clip &mdash; record yours</b><br>30&ndash;45 s with a phone, with your voice: SW0 down, press BTNC several times (the count jumps); SW0 up, press again (exactly +1); press CPU RESET (back to 0).<br><span class="todo">Save it as <code>tutorial/counter/media/btn_counter_board.mp4</code> (under 10 MB), then rebuild.</span></div>
 
 <h3>If something is wrong</h3>

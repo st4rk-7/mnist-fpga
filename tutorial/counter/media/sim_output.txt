@@ -1,0 +1,10 @@
+VCD info: dumpfile btn.vcd opened for output.
+ok   after reset: count=0  LED=0000  SEG=1000000
+ok   debounced press 1: count=1  LED=0001  SEG=1111001
+ok   debounced press 2: count=2  LED=0010  SEG=0100100
+ok   debounced press 3: count=3  LED=0011  SEG=0110000
+ok   raw press: count jumped 3 -> 7 (bounce counted 4 times)
+ok   raw press display: count=7  LED=0111  SEG=1111000
+ok   after CPU_RESETN: count=0  LED=0000  SEG=1000000
+tb_btn_counter: PASS
+/home/user/mnist-fpga/tutorial/counter/tb_btn_counter.v:94: $finish called at 2253000 (1ps)
